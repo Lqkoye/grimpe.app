@@ -507,6 +507,7 @@ const A = {
   restAdd(){ if (!REST) return; sfx.tap(); REST.end += 30000; REST.dur += 30000; REST.last = null; restTick(); },
   restStop(){ sfx.undo(); stopRest(); },
   exportData(){ exportData(); },
+  exportCsv(){ sfx.tap(); exportCsv(); },
   importData(){ $('#impfile').click(); },
   confirmOk(){ closeSheet(); confirmSheet.cb && confirmSheet.cb(); },
   newProfile(){ openNewProfile(false); },

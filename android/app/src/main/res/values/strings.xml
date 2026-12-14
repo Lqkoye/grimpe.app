@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Grimpe</string>
+    <string name="title_activity_main">Grimpe</string>
+    <string name="package_name">io.github.lqkoye.grimpe</string>
+    <string name="custom_url_scheme">io.github.lqkoye.grimpe</string>
+</resources>

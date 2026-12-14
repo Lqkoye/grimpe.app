@@ -1,0 +1,58 @@
+# Construit l'appli Android (.apk de test) à chaque mise à jour.
+# Sur main, l'.apk est aussi publié dans la version « test » du dépôt : un lien fixe à ouvrir depuis le téléphone.
+# Notifications : ajouter le secret GOOGLE_SERVICES_JSON (contenu du fichier google-services.json de Firebase).
+name: Appli Android
+on:
+  push:
+    branches: [main]
+    paths: ['public/**', 'android/**', 'package.json', 'package-lock.json', 'capacitor.config.json', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['public/**', 'android/**', 'package.json', 'package-lock.json', 'capacitor.config.json', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Clés Firebase (si le secret existe)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        if: env.GOOGLE_SERVICES_JSON != ''
+        run: printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+      - run: npx cap sync android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      # Même clé de signature d'un .apk à l'autre : la mise à jour s'installe par-dessus l'ancienne version
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
+      - name: Construire l'.apk
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk grimpe-test.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grimpe-test-apk
+          path: grimpe-test.apk
+      - name: Publier dans la version « test »
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete test --yes --cleanup-tag || true
+          gh release create test grimpe-test.apk --prerelease --target "$GITHUB_SHA" --title "Version de test" \
+            --notes "Appli Android de test, construite depuis ${GITHUB_SHA::7}. Sur le téléphone : télécharger grimpe-test.apk puis l'ouvrir (autoriser l'installation depuis le navigateur)."

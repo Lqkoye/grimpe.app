@@ -148,7 +148,8 @@ async function shareFile(f){
 // Enregistrer : sur iPhone, le menu de partage (« Enregistrer l'image » la range dans Photos) ; ailleurs, téléchargement direct
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 async function saveFile(f){
-  if (IS_IOS && navigator.canShare && navigator.canShare({files:[f]})){ try { await navigator.share({files:[f]}); sfx.select(); } catch(e){} return; }
+  // Appli Android : la feuille de partage (natif.js) remplace le téléchargement
+  if ((IS_IOS || IS_NATIVE) && navigator.canShare && navigator.canShare({files:[f]})){ try { await navigator.share({files:[f]}); sfx.select(); } catch(e){} return; }
   downloadFile(f);
 }
 function downloadFile(f){

@@ -4,7 +4,7 @@
    et envoyées par lots : quelques secondes après la première, et quand on quitte l'appli. */
 'use strict';
 const NoboErrors = (() => {
-  const API = 'https://dfquvsdneiunsuhvkmms.supabase.co', KEY = 'sb_publishable_gH8dtVF7VWyxHyOg_CvGjA_-Zb6oCbw';
+  const API = (window.GRIMPE_CONFIG || {}).supabaseUrl || '', KEY = (window.GRIMPE_CONFIG || {}).supabaseKey || ''; // config.js
   const Q_K = 'nobo.errq', MAX = 20;
   // Ce qui n'est pas un bug de Nobbo : réseau coupé, requête annulée, bruit des navigateurs, script d'une autre origine (extension)
   const NOISE = /Failed to fetch|Load failed|NetworkError|network connection was lost|Internet connection appears to be offline|AbortError|operation was aborted|due to access control checks|cancelled|annulé|ResizeObserver loop|^Script error\.?$/i;

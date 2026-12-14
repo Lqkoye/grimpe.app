@@ -4,8 +4,9 @@
    pour ne jamais écraser une version plus récente : en cas de conflit, on fusionne puis on renvoie. */
 'use strict';
 const NoboSync = (() => {
-  const URL = 'https://dfquvsdneiunsuhvkmms.supabase.co';
-  const KEY = 'sb_publishable_gH8dtVF7VWyxHyOg_CvGjA_-Zb6oCbw';
+  // Serveur : config.js
+  const URL = (window.GRIMPE_CONFIG || {}).supabaseUrl || '';
+  const KEY = (window.GRIMPE_CONFIG || {}).supabaseKey || '';
   const AUTH_K = 'nobo.auth', META_K = 'nobo.sync';
   // Préférences propres à chaque téléphone : jamais envoyées, jamais écrasées.
   const LOCAL_KEYS = ['muted', 'theme', 'wall', 'wallK', 'onboarded', 'lastBackup', 'activeId'];

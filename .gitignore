@@ -5,3 +5,11 @@ Thumbs.db
 .env.*
 supabase/.temp/
 supabase/.branches/
+
+# Android : fichiers recopiés par « cap sync », et clés Firebase (secret GitHub GOOGLE_SERVICES_JSON)
+android/app/src/main/assets/public
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/google-services.json
+*.keystore
+*.jks
