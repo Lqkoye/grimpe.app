@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+ <defs><linearGradient id="resin" x1="14" y1="7" x2="33" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#C9D0D7"/><stop offset=".42" stop-color="#A3ADB7"/><stop offset="1" stop-color="#76828E"/></linearGradient></defs>
+ <path d="M8 10C15 3 23 7 26 13C29 8 37 8 41 16C46 25 40 36 32 37C25 38 24 32 20 34C12 41 3 32 4 23C4 17 5 13 8 10Z" transform="translate(0 1.8)" fill="#172B42" opacity=".14"/>
+ <path d="M8 10C15 3 23 7 26 13C29 8 37 8 41 16C46 25 40 36 32 37C25 38 24 32 20 34C12 41 3 32 4 23C4 17 5 13 8 10Z" fill="url(#resin)" stroke="#5F6B77" stroke-width="1.1" stroke-linejoin="round"/>
+ <path d="M5 26C9 31 15 34 21 28C26 25 27 34 35 31C39 30 42 27 43 24C43 32 37 37 32 37C25 38 24 32 20 34C12 40 5 34 5 26Z" fill="#76828E" opacity=".4"/>
+ <path d="M11 13C15 10 20 12 21 18M29 17C33 12 38 16 38 21" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" opacity=".55"/>
+ <circle cx="16" cy="23.4" r="3.1" fill="#FFFFFF" opacity=".45"/>
+ <circle cx="16" cy="23" r="2.05" fill="#172B42" opacity=".74"/>
+ <path d="M15 22.65h2" stroke="#FFFFFF" stroke-width=".8" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,50 @@
+/* Nobbo · couleurs « Lilas » (Réglages → Couleurs). Uniquement des couleurs : aucune mise en page ne change.
+   Actif seulement avec data-brand=lilas sur <html> ; suit Clair / Sombre / Auto comme les couleurs classiques.
+   Les couleurs des niveaux, des prises et des badges ne changent pas. */
+:root[data-brand=lilas]{
+  --bg:#EBE4F5;--card:#FFF8EB;--card2:#DFD2EC;--line:#DCCFE6;
+  --text:#382943;--muted:#705E7A;--acc:#583879;--acc-d:#43295E;
+  --ink:#FFF8EB;--gold:#583879;--gold-d:#43295E;--red:#A52C49;
+  --mint:#DDF2E8;--success:#17664E;
+  --tint:#EFE4F7;--tint-a:#E7DAF2E6;--tint-line:#CDB6E2;--tint-text:#583879;
+  --soft:#F6EFF4;--soft2:#DFD2EC;--soft-d:#DCCFE6;--icon-muted:#8A7896;
+  --mint-text:#2F5E50;--mint-line:#8CCABD;--fail-bg:#FBE6EC;--fail-text:#A52C49;--fail-line:#EBC3CF;
+  --ring:#38294330;--desk:#E3DAEF;--desk-line:#D3C5E0;
+}
+/* Lilas sombre : aubergine, lilas éclairci */
+:root[data-brand=lilas][data-theme=dark]{
+  --bg:#251C31;--card:#33273F;--card2:#40314D;--line:#4A3A59;
+  --text:#F8F0FF;--muted:#C2AFCE;--acc:#D8B9F3;--acc-d:#B794D6;
+  --ink:#302039;--gold:#D8B9F3;--gold-d:#B794D6;--red:#F07A93;
+  --mint:#213F36;--success:#85DBC0;
+  --tint:#3F2D52;--tint-a:#5B3F7A99;--tint-line:#6A4F86;--tint-text:#E2CCF7;
+  --soft:#2E2339;--soft2:#3A2C48;--soft-d:#1E1628;--icon-muted:#A894B6;
+  --mint-text:#A9E3D0;--mint-line:#2F7A6A;--fail-bg:#4D2739;--fail-text:#FFABC0;--fail-line:#6B3A4F;
+  --ring:#FFFFFF38;--desk:#1C1526;--desk-line:#3A2D48;
+}
+/* Texte posé sur la couleur principale : crème en clair, aubergine en sombre (le blanc ne se lit pas sur le lilas clair) */
+:root[data-brand=lilas] :is(.btn.sharebtn,.btn.wrbtn,.rs-go,.nvplus,.flashbtn.on,.failbtn.on,.edge.on small,.convrow .cv-r em,.msg.me p,.msg.me .mention,
+  .chatsend,.wh-s.on,.wh-s.on em,.gchip.on,.kbtn.on,.csend){color:var(--ink)}
+/* Ombres et voiles : aubergine au lieu du bleu marine */
+:root[data-brand=lilas] .nav{box-shadow:0 -4px 18px #38294308}
+:root[data-brand=lilas] .restbar{box-shadow:0 8px 30px #3829431C}
+:root[data-brand=lilas] .ov{background:#38294380}
+:root[data-brand=lilas] .sheet{box-shadow:0 -8px 40px #3829431A}
+:root[data-brand=lilas] #toast{box-shadow:0 8px 24px #3829431A}
+:root[data-brand=lilas] .wheel{background:#251C3166}
+:root[data-brand=lilas] .hi:has([data-icon=target]){color:var(--acc)}
+/* Bilans (plein écran) : aubergine et lilas */
+:root[data-brand=lilas] :is(.wrap,.wr-bg){background-color:#251C31}
+:root[data-brand=lilas] .wr-bg{background:#251C31}
+:root[data-brand=lilas] .wrap.dark.glow .wr-bg{background:radial-gradient(circle at 50% 40%,rgba(216,185,243,.30),#251C31 65%) #251C31}
+:root[data-brand=lilas] .wrap.yellow .wr-bg{background:#583879}
+:root[data-brand=lilas] :is(.wrap.dark .wr-big,.wr-list b,.wr-brand){color:#D8B9F3}
+:root[data-brand=lilas][data-theme=dark] .nav{box-shadow:0 -4px 18px #0006}
+/* Encadré d'accueil de Gobi : lilas au lieu du vert menthe */
+:root[data-brand=lilas] .gobi-welcome{background:#DDCBEF}
+:root[data-brand=lilas] .gobi-welcome p{color:var(--muted)}
+:root[data-brand=lilas][data-theme=dark] .gobi-welcome{background:#3F2D52}
+/* Bulle des messages reçus : crème, comme les cartes, pour bien ressortir sur le fond lilas */
+:root[data-brand=lilas]:not([data-theme=dark]) .msg.them p{background:var(--card)}
+/* Tuiles « cette semaine » de l'accueil : visibles dans leur carte */
+:root[data-brand=lilas] .week-metrics>span{background:var(--card2)}

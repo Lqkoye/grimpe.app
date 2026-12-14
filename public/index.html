@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!-- Même règle de sécurité que _headers, pour l'appli native où les en-têtes du site ne s'appliquent pas (à garder identique) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OJS/IKcjQw2dkL7lLaOJ1OVebMZwZUlondmCtpk/9jI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://media.giphy.com https://*.giphy.com; font-src 'self'; connect-src 'self' https://dfquvsdneiunsuhvkmms.supabase.co https://api.giphy.com; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F8F9F6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nobbo">
+<title>Nobbo</title>
+<!-- Ce script est autorisé par son empreinte dans _headers (Content-Security-Policy) : la recalculer s'il change -->
+<script>
+(function(){ var t='auto', b=''; try { var st=JSON.parse(localStorage.getItem('grimpe.v1'))||{}; t=st.theme||'auto'; b=st.brand||''; } catch(e){}
+  var dark = t==='dark' || (t==='auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  if (b==='lilas') document.documentElement.dataset.brand = 'lilas'; })();
+</script>
+<link rel="manifest" href="manifest.json?v=gobi-clindoeil-20261008">
+<link rel="icon" href="assets/gobi/app-icon-32.png?v=gobi-clindoeil-20261008" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/gobi/app-icon-180.png?v=gobi-clindoeil-20261008">
+<link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Polices embarquées (hors ligne, sans flash au démarrage) : Manrope pour tout le texte, Fredoka pour le logo */
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin.woff2) format('woff2');font-weight:400 800;font-display:block;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin-ext.woff2) format('woff2');font-weight:400 800;font-display:block;unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:Fredoka;src:url(fonts/fredoka-latin.woff2) format('woff2');font-weight:500 700;font-display:block;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+</style>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="gobi.css">
+<link rel="stylesheet" href="lilas.css">
+<link rel="stylesheet" href="verre.css">
+<link rel="stylesheet" href="forme.css">
+</head>
+<body>
+<div id="splash" aria-hidden="true"><div class="sp-word">nobbo</div></div>
+<div id="demoBar" hidden><span>Aperçu · données fictives</span><button data-a="resetDemo">Recommencer</button></div>
+<div id="app"></div>
+<canvas id="fx"></canvas>
+<div id="toast"></div>
+
+<script src="nobo-errors.js"></script>
+<script src="nobo-store.js"></script>
+<script src="preview-data.js"></script>
+<script src="nobo-icons.js"></script>
+<script src="nobo-avatars.js"></script>
+<script src="nobo-holds.js"></script>
+<script src="nobo-sync.js"></script>
+<script src="nobo-social.js"></script>
+<script src="nobo-push.js"></script>
+<script src="js/base.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/bilans.js"></script>
+<script src="js/social.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/notifs.js"></script>
+<script src="js/plans.js"></script>
+<script src="js/defis.js"></script>
+<script src="js/direct.js"></script>
+<script src="js/commu.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/fiches.js"></script>
+<script src="js/partage.js"></script>
+<script src="js/outils-seance.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/actions-amis.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

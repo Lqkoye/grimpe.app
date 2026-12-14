@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+ <defs><linearGradient id="resin" x1="14" y1="7" x2="33" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#CCB7FF"/><stop offset=".42" stop-color="#9775FA"/><stop offset="1" stop-color="#6947C4"/></linearGradient></defs>
+ <path d="M7 14C13 5 29 4 37 10C43 14 42 22 37 25C34 27 29 25 27 28C25 31 28 36 24 40C20 44 9 37 6 30C3 24 3 20 7 14Z" transform="translate(0 1.8)" fill="#172B42" opacity=".12"/>
+ <path d="M7 14C13 5 29 4 37 10C43 14 42 22 37 25C34 27 29 25 27 28C25 31 28 36 24 40C20 44 9 37 6 30C3 24 3 20 7 14Z" fill="url(#resin)" stroke="#7050C5" stroke-width="1.1" stroke-linejoin="round"/>
+ <path d="M6 27C11 33 18 36 26 33C27 39 24 42 21 42C14 39 8 34 6 27Z" fill="#6947C4" opacity=".36"/>
+ <path d="M12 17C17 11 29 10 34 15C30 18 24 17 20 20" stroke="#CCB7FF" stroke-width="2.3" stroke-linecap="round" opacity=".8"/>
+ <circle cx="15" cy="27.4" r="3.1" fill="#CCB7FF" opacity=".65"/>
+ <circle cx="15" cy="27" r="2.05" fill="#172B42" opacity=".74"/>
+ <path d="M14 26.65h2" stroke="#CCB7FF" stroke-width=".8" stroke-linecap="round"/>
+</svg>

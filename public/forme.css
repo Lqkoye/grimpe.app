@@ -1,0 +1,151 @@
+/* Nobbo · forme (chargé en dernier). Historique : v193 (9 novembre 2026) « deux formes, carré et rond » partout ;
+   v194 (10 novembre, demande de l'utilisateur) : les arrondis d'avant reviennent partout, SAUF SUR LE FIL qui garde la forme du build 193.
+   Comment : chaque border-radius des feuilles d'avant porte sa valeur d'origine en repli, et une variable qui ne s'active que sur le fil :
+     var(--sq, 14px) → 14 px partout, carré (0) sur le fil ; var(--rd, 12px) → rond (999px) sur le fil ; var(--ci, 30%) → cercle sur le fil.
+   Une nouvelle règle de forme : sa valeur normale ; si elle doit changer sur le fil, l'ajouter dans la partie « Le fil » ci-dessous. */
+
+/* ---------- Le fil (accueil) : la forme du build 193 ---------- */
+body[data-view=home]{--sq:0px;--rd:999px;--ci:50%}
+/* Ce qu'on touche y est rond (!important : des règles plus précises des anciennes feuilles gardaient sinon leur forme) */
+body[data-view=home] :is(.btn,.kbtn,.icon,.chip,.tag,.cnt,.fcnt,.rtag,.gfollow,.linkbtn,.pc-more,.rsvp button,#toast,#undobar,#netbar,.undo,.nvplus,.navbub,.nav){border-radius:999px !important}
+body[data-view=home] :is(.av,.av.avi,.gav2 > *,.livedot,.dot,.rdot){border-radius:50% !important}
+/* Séances posées sur le fond de la page, séparées par un trait fin (plus de carte d'une autre couleur) */
+body[data-view=home] .hist{background:transparent;border:0;border-bottom:1px solid var(--line);box-shadow:none;margin:0;padding:18px 0}
+/* Pas de surbrillance au toucher (v197, demande de l'utilisateur) : poser le doigt pour défiler éclairait toute la séance */
+body[data-view=home] .hist:active{background:transparent;opacity:1}
+body[data-view=home] .hist .kbar{border-top:0;padding-top:4px}
+/* Noms des jours : plus grands et en couleur du texte (blanc en sombre), lisibles d'un coup d'œil (v194) */
+body[data-view=home] .dayh{margin:28px 0 0;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:18px;font-weight:700;color:var(--text);
+  text-transform:none;letter-spacing:0}
+body[data-view=home] .dayh + .hist{padding-top:16px}
+
+/* ---------- Pastilles de nombre (messages, cloche, conversations) : toujours rondes, partout ---------- */
+.mbadge,.bell-n,.convrow .cv-r em{border-radius:999px !important}
+
+/* ---------- Bandeau du haut (v194) : chaque page commence par un bandeau gris foncé, jusqu'en haut de l'écran ---------- */
+/* Gris foncé = la couleur des cartes (blanc en clair) ; ses boutons ronds un cran plus clair. Pas de verre ici (décision v180). */
+.top,:root[data-glass] .top{background:var(--card);border-bottom:1px solid var(--line)}
+.top .icon,:root[data-glass] .top .icon{background:var(--card2);border:0;box-shadow:none}
+.top .icon.ghost,:root[data-glass] .top .icon.ghost{background:none}
+/* Onglets d'une page principale (Fil, Communauté) : dans le bandeau, sous le titre */
+.top.withtabs{flex-wrap:wrap;padding-bottom:0}
+/* (:root devant : plus précis que la règle générale des onglets, écrite plus bas) */
+:root .top.withtabs > .hometabs{flex:0 0 calc(100% + 40px);order:9;margin:12px -20px 0;border-bottom:0}
+@media(max-width:360px){:root .top.withtabs > .hometabs{flex-basis:calc(100% + 32px);margin-left:-16px;margin-right:-16px}}
+
+/* ---------- Onglets : du texte, un trait bleu sous celui où l'on est (plus de bulles) ---------- */
+.hometabs,:root[data-glass] .hometabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;padding:0;margin:0 0 12px;
+  background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.hometabs button,:root[data-glass] .hometabs button{position:relative;height:44px;padding:0 6px;background:transparent;border:0;border-radius:0;box-shadow:none;
+  color:var(--muted);font-size:15px;font-weight:600}
+.hometabs button.on,:root[data-glass] .hometabs button.on{background:transparent;border:0;box-shadow:none;color:var(--text);font-weight:700}
+.hometabs button.on::after{content:'';position:absolute;left:16%;right:16%;bottom:-1px;height:3px;background:var(--acc);border-radius:3px 3px 0 0}
+
+/* ---------- Encarts : même fond que la page, un cadre fin (v193) ---------- */
+/* Les pastels empilés (menthe, bleu clair, orange) faisaient « généré ». La couleur reste sur un seul détail : l'icône, le bouton. */
+.reqcard,.mecard,.gobi-welcome,.bkcard,.invban,.invban.ok,.invban.sent,.anticard,.phero2,.newbie-note,.calib,.pauseban,
+.duoc,.duoc.ask,.flamecard,.livecard,.plancard,.pchat,.duocmp{background:transparent;border:1px solid var(--line);color:var(--text);box-shadow:none}
+.duoc.ask{border-color:var(--acc)}
+.flamecard.on,.flamecard.warm{border-color:var(--line);background:transparent}
+.notif.new{background:transparent;border-color:var(--line);box-shadow:inset 3px 0 0 var(--acc)}
+.newbie-note,.calib{color:var(--text)}
+
+/* ---------- Ni relief ni halo (v193) ---------- */
+.btn,.btn:active,.kbtn,.flashbtn.on,.failbtn.on,.nvplus,:root[data-glass] .nvplus,.themes button.on,.seg2 button.on,.rsvp button.on{box-shadow:none}
+.btn:active{transform:scale(.98)}
+.hist,.rc,.pcard2,.flamecard,.list,.pickc,.exc{border-bottom-width:1px}
+
+/* ---------- Chiffres du profil : une ligne, des traits (v193) ---------- */
+.pstats{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pstats .st{background:transparent;text-align:left;padding:14px 10px 12px;border-left:1px solid var(--line)}
+.pstats .st:first-child{border-left:0;padding-left:0}
+.pstats .st b{font-size:24px;line-height:1.1}
+.pstats .st small{display:block;margin-top:4px;line-height:1.25}
+
+/* ---------- v195 (10 novembre 2026, retours de l'utilisateur) ---------- */
+/* Communauté : un peu d'air entre le bandeau et le contenu (Agenda, Groupes…) */
+main.commu{padding-top:20px}
+/* Fil : plus de trait entre « qui a réagi » et les trois boutons (le trait de la séance suivante reste dessous), boutons un peu espacés */
+.kbar3 .kacts{border-top:0;margin-top:6px;column-gap:10px}
+/* L'encart des flammes retrouve son orange quand la série est en cours */
+.flamecard.on{border-color:#FF9600;background:linear-gradient(135deg,rgba(255,150,0,.18),rgba(255,75,75,.06))}
+.flamecard.warm{border-color:rgba(255,150,0,.45)}
+/* Notifications : posées sur le fond comme les conversations ; une nouvelle a un point bleu */
+.notif,.notif.new{background:transparent;border:0;border-radius:0;box-shadow:none;margin:0;padding:10px 0}
+.notif.new::before{content:'';flex:none;width:8px;height:8px;margin-right:-4px;border-radius:50%;background:var(--acc)}
+.notif:is(button):active{opacity:.7}
+/* Amis : chaque ami = sa photo ronde et son prénom, comme les tuiles des salles ; le toucher ouvre son profil */
+.frgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px;margin-top:6px}
+.frtile{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;background:none;border:0;padding:0;color:var(--text);font:inherit;text-align:center}
+.frtile .av{border-radius:50% !important}
+.frtile b{font-size:15px;font-weight:600;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.frtile:active{opacity:.7}
+/* Conversation : glisser vers la gauche découvre « Supprimer » (chat.js, CV_W = 96 px) */
+.cvwrap{position:relative;overflow:hidden}
+.cvwrap .convrow{position:relative;z-index:1;background:var(--bg);transition:transform .2s ease;touch-action:pan-y}
+.cvdel{position:absolute;top:0;bottom:0;right:0;width:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  border:0;background:#E5484D;color:#fff;font:inherit;font-size:13px;font-weight:600}
+.cvdel .nobo-icon{width:22px;height:22px}
+/* « Supprimer » n'existe que pendant le glisser de côté ou une fois ouvert (v197) : en défilant, il se voyait à travers la ligne */
+.cvwrap:not(.open):not(.drag) .cvdel{visibility:hidden}
+/* Pages principales (Fil, Communauté, Amis) : le titre au milieu, plus grand ; les boutons de chaque côté (v195) */
+.top.maintop{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:8px}
+.top.maintop > .mt-l{justify-self:start;display:flex;align-items:center;gap:6px;min-width:0}
+.top.maintop > .mt-r{justify-self:end;display:flex;align-items:center;gap:6px;min-width:0}
+.top.maintop > .mt-c{justify-self:center;margin:0}
+.mtitle{font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.1;white-space:nowrap}
+:root .top.maintop > .hometabs{grid-column:1 / -1}
+/* Encart du fil (v195) : le résumé en images au-dessus (roue du score, prise grise + blocs, éclair + flashs), le mur en grand dessous */
+.fcard{display:block;margin:12px 0 2px}
+/* v196 (demande de l'utilisateur) : réparties sur toute la largeur, la roue à gauche, les flashs au bord droit, écarts égaux */
+.fsum{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.fring{position:relative;flex:none;width:50px;height:50px;display:grid;place-items:center}
+.fring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.fring circle{fill:none;stroke-width:5;stroke-linecap:round}
+.fring .rbg{stroke:var(--line)}
+.fring .scorearc{stroke:var(--acc)}
+.fring b{position:relative;font-size:17px;font-weight:800;letter-spacing:-.4px}
+.fsi{display:flex;align-items:center;gap:6px}
+.fsi b{font-size:22px;font-weight:800;letter-spacing:-.4px;line-height:1}
+.fsi .climb-hold{width:32px;height:32px}
+.fsi .nobo-icon{width:26px;height:26px;color:#F5B400;fill:#F5B400;stroke:#C98F00;stroke-width:1.4}
+.fwall{aspect-ratio:10 / 7;width:100%}
+/* Mon profil (v195) : photo, prénom et max dans le bandeau, sous les boutons ; les onglets dessous */
+.top.phead{row-gap:0}
+.top.phead > .phero{grid-column:1 / -1;margin-top:-18px;padding:0 0 4px}
+.top.phead > .phero h1{margin:10px 0 0;font-size:26px}
+.top.phead .ptags span{background:var(--card2);border:0}
+/* Chiffres du profil : quatre bulles (v195 : « une ligne et des traits » de la v193 jugée moche) */
+.pstats{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border:0;margin-top:16px}
+.pstats .st,.pstats .st:first-child{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:14px 4px 12px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.pstats .st b{font-size:24px;line-height:1.1}
+.pstats .st small{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:4px;font-size:12px;line-height:1.25}
+.pstats .st small .nobo-icon{width:13px;height:13px}
+/* Mon profil : son grand bandeau défile avec la page (collé en haut, il prendrait la moitié de l'écran) */
+.top.phead{position:relative}
+/* La page qui arrive glisse par-dessous le bandeau : rien ne dépasse sur les côtés */
+#app.swtab-n,#app.swtab-p{overflow-x:hidden}
+/* Pas de rebond natif (il faisait descendre le bandeau, et toute la page dans l'appli iPhone) : le contenu descend seul (pages.js, PULL) */
+html,body,#app{overscroll-behavior-y:none}
+/* Agenda : le nom de la salle finit par « … » au lieu d'être coupé net (une règle plus ancienne le mettait en flex) */
+.gevinfo .gevg{display:block;margin:0}
+/* Réglages : un titre trop long passe à la ligne au lieu d'être coupé (« Me trouver par mon pr… » sur petit écran) ; l'explication
+   dessous tient sur deux lignes au plus, puis « … » */
+.srow{height:auto;min-height:64px;padding-top:10px;padding-bottom:10px}
+.srow b{white-space:normal}
+.srow b small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}
+/* Groupe avec un seul autre membre : sa tête prend toute la place (elle restait petite, collée en haut à gauche) */
+.gav2 > :only-child{position:static;width:100% !important;height:100% !important}
+/* Séance : la carte du grimpeur (seul) ou la rangée des grimpeurs (à plusieurs) ne colle plus au bandeau */
+#app > .tabs{padding-top:10px}
+#app > .climber-current{margin-top:12px}
+/* … sauf « Actions rapprochées », dont l'explication se lit en entier (comme avant) */
+.gaprow b small{display:block;-webkit-line-clamp:unset}
+/* Continuer avec Apple (v196, appli iPhone) : bouton noir en thème clair, blanc en thème sombre, logo à gauche du texte (règles d'Apple) */
+.btn.lgapple{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;background:#000;color:#fff;border:0;font-weight:600}
+:root[data-theme=dark] .btn.lgapple{background:#fff;color:#000}
+.lgapple .applelogo{width:17px;height:20px;margin-top:-3px}
+.lgapplehint{font-size:12px;margin:8px 2px 0;text-align:center}
+.lgor{display:flex;align-items:center;gap:10px;margin:16px 0 4px;color:var(--muted);font-size:13px;font-weight:600}
+.lgor::before,.lgor::after{content:'';flex:1;height:1px;background:var(--line)}

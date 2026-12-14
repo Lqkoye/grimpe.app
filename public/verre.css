@@ -1,0 +1,65 @@
+/* Nobbo · verre : imitation du verre liquide d'iOS (translucide, flou, reflets sur les bords) sur ce qui flotte au-dessus du contenu :
+   barre du bas (capsule qui flotte, bulle de l'onglet qui glisse), en-tête et ses boutons, grimpeurs collés de la séance, fenêtres,
+   bulles, onglets et modes. Actif seulement avec :root[data-glass]. Chargé après gobi.css et lilas.css (couleurs du thème gardées). */
+:root[data-glass]{
+  --g-bg:rgba(255,255,255,.58);--g-bg2:rgba(255,255,255,.82);--g-brd:rgba(255,255,255,.75);--g-edge:rgba(23,43,66,.08);
+  --g-hi:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -1px 1px rgba(255,255,255,.35);
+  --g-sh:0 10px 30px rgba(23,43,66,.14),0 1px 3px rgba(23,43,66,.08);--g-blur:blur(22px) saturate(185%);
+  --g-bub:rgba(49,91,232,.13);--g-bub-brd:rgba(255,255,255,.9);
+}
+:root[data-glass][data-theme=dark]{
+  --g-bg:rgba(44,44,46,.55);--g-bg2:rgba(38,38,40,.88);--g-brd:rgba(255,255,255,.14);--g-edge:rgba(0,0,0,.35);
+  --g-hi:inset 0 1px 1px rgba(255,255,255,.22),inset 0 -1px 1px rgba(255,255,255,.06);
+  --g-sh:0 12px 34px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.3);
+  --g-bub:rgba(112,144,255,.24);--g-bub-brd:rgba(255,255,255,.22);
+}
+:root[data-glass][data-theme=dark][data-tone=blue]{--g-bg:rgba(32,44,61,.55);--g-bg2:rgba(30,42,58,.86)}
+
+.navbub{display:none}
+/* ---------- Barre du bas : une capsule de verre qui flotte, l'onglet actif dans une bulle qui glisse ---------- */
+:root[data-glass] .nav{left:0;right:0;bottom:calc(12px + var(--safe-b));width:calc(100% - 32px);max-width:440px;height:66px;padding:6px;
+  border-radius:var(--rd, 33px);border:1px solid var(--g-brd);background:var(--g-bg);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);
+  box-shadow:var(--g-sh),var(--g-hi)}
+:root[data-glass] .nv{position:relative;z-index:1;min-height:54px;transition:color .3s}
+:root[data-glass] .nv.on{color:var(--acc)}
+:root[data-glass] .nv.on::before{display:none}
+:root[data-glass] .nv:active{transform:scale(.9)}
+:root[data-glass] .navbub{display:block;will-change:transform;position:absolute;z-index:0;top:6px;bottom:6px;left:0;width:var(--w, calc((100% - 12px)/5));border-radius:var(--rd, 27px);
+  background:var(--g-bub);border:1px solid var(--g-bub-brd);box-shadow:var(--g-hi),0 2px 10px rgba(23,43,66,.08);
+  transform:translateX(var(--x, 6px));transition:transform .5s cubic-bezier(.3,1.35,.45,1),width .5s cubic-bezier(.3,1.35,.45,1),opacity .2s;pointer-events:none}
+:root[data-glass] .navbub.off{opacity:0}
+/* Pendant qu'elle glisse, la bulle s'étire comme une goutte puis reprend sa forme */
+:root[data-glass] .navbub.go{animation:goutte .5s cubic-bezier(.3,1.2,.5,1)}
+@keyframes goutte{0%{scale:1 1}35%{scale:1.22 .86}70%{scale:.96 1.05}100%{scale:1 1}}
+:root[data-glass] .nvplus{width:50px;height:50px;box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -2px 4px rgba(0,0,0,.12),0 6px 16px rgba(49,91,232,.35)}
+:root[data-glass] .nv.warn::after{box-shadow:0 0 0 2px var(--g-bg2)}
+:root[data-glass] body.hasnav #app{padding-bottom:calc(96px + var(--safe-b))}
+
+/* ---------- En-tête : il garde son fond plein (le bandeau de verre en haut a été retiré, v180) ; boutons ronds en verre ---------- */
+:root[data-glass] .top .icon{border-radius:50%;background:var(--g-bg2);border:1px solid var(--g-brd);box-shadow:var(--g-hi),0 2px 8px rgba(23,43,66,.08)}
+/* La place vide qui garde le titre centré (.icon.ghost) reste invisible, sinon une bulle vide qui ne sert à rien */
+:root[data-glass] .top .icon.ghost{background:none;border:0;box-shadow:none}
+/* Séance à plusieurs : la rangée des grimpeurs collée sous l'en-tête */
+:root[data-glass] .tab{background:var(--g-bg2);border-color:var(--g-edge);box-shadow:var(--g-hi)}
+:root[data-glass] .tab.on{background:var(--g-bub);border-color:var(--acc)}
+
+/* ---------- Fenêtres qui montent du bas, bulles ---------- */
+:root[data-glass] .sheet{background:var(--g-bg2);-webkit-backdrop-filter:blur(30px) saturate(185%);backdrop-filter:blur(30px) saturate(185%);
+  border:1px solid var(--g-brd);border-bottom:0;box-shadow:0 -10px 40px rgba(23,43,66,.18),var(--g-hi)}
+:root[data-glass] #toast{background:var(--g-bg2);color:var(--text);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);
+  border:1px solid var(--g-brd);box-shadow:var(--g-sh),var(--g-hi);border-radius:var(--rd, 22px)}
+
+/* ---------- Onglets et modes : une piste de verre, le choix dans une bulle ---------- */
+:root[data-glass] .hometabs{border:1px solid var(--g-brd);border-radius:var(--rd, 24px);padding:4px;gap:2px;background:var(--g-bg);box-shadow:var(--g-hi)}
+:root[data-glass] .hometabs button{height:38px;border:0;border-radius:var(--rd, 20px);transition:background .25s,color .25s}
+/* Onglet actif en bleu plein (v191, demande de l'utilisateur : la bulle pâle ne se voyait pas assez) */
+:root[data-glass] .hometabs button.on{background:var(--acc);border:1px solid var(--acc);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 8px rgba(49,91,232,.28)}
+:root[data-glass] .modes{border-radius:var(--sq, 16px);background:var(--g-bg);border:1px solid var(--g-brd);box-shadow:var(--g-hi)}
+:root[data-glass] .flashbtn{border-radius:var(--sq, 12px)}
+:root[data-glass] :is(.flashbtn.on,.failbtn.on){box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 3px 10px rgba(49,91,232,.28)}
+:root[data-glass] .failbtn.on{box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 3px 10px rgba(180,59,70,.25)}
+
+/* Sans flou possible (vieux navigateurs) : fonds presque opaques pour rester lisible */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root[data-glass]{--g-bg:var(--card);--g-bg2:var(--card)}
+}
