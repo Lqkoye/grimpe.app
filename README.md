@@ -32,4 +32,4 @@ Puis ouvrir <http://localhost:8765/?demo=1>.
 ## État
 
 - `public/` est la version en ligne de Nobbo du 14 décembre 2026, récupérée telle quelle. Elle pointe encore vers le serveur Supabase de Nobbo : à remplacer par le tien avant tout usage réel (voir `supabase/README.md`).
-- Le serveur d'origine n'était pas disponible : il a été reconstruit à partir du code de l'appli (voir `supabase/`).
+- Le serveur d'origine n'était pas disponible : il a été reconstruit à partir du code de l'appli. Mise en route et limites : [`supabase/README.md`](supabase/README.md).
