@@ -75,7 +75,7 @@ function spDiff(s, role){
 /* ---------- La séance publiée par l'organisateur ---------- */
 const spAv = p => p.pid === S.me && meP() ? publicAv(meP()) : isPh(p.av) && !p.friend ? 'gobi' : p.av || 'gobi';
 function spMeta(s){
-  return {title:String(s.title || '').slice(0, 80), date:s.date, ...(sGym(s) ? {gym:sGym(s).slice(0, 40)} : {}),
+  return {title:String(s.title || '').slice(0, 80), date:s.date, ...(isGraded(s) ? {sys:s.sys} : {}), ...(sGym(s) ? {gym:sGym(s).slice(0, 40)} : {}),
     ...(s.pauses && s.pauses.length ? {pauses:s.pauses.slice(-40).map(p => ({a:p.a, ...(p.b ? {b:p.b} : {})}))} : {}), ...(s.done ? {end:s.end || Date.now()} : {}),
     parts:s.parts.slice(0, 20).map(p => ({k:spKey(p), name:String(p.name || '').slice(0, 30), av:spAv(p), color:p.color || '', max:p.max,
       ...(p.friend ? {u:p.friend} : p.pid === S.me ? {u:NoboSocial.uid()} : {}), ...(p.from ? {from:p.from} : {}), ...(p.to ? {to:p.to} : {}), ...(p.relay ? {relay:true} : {})}))};
@@ -84,7 +84,7 @@ function spMeta(s){
 function spCleanMeta(x){
   x = x && typeof x === 'object' ? x : {};
   const num = v => Number.isFinite(+v) && +v > 0 ? +v : 0, str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
-  return {title:str(x.title, 80), date:num(x.date), gym:str(x.gym, 40).trim(), end:num(x.end),
+  return {title:str(x.title, 80), date:num(x.date), gym:str(x.gym, 40).trim(), end:num(x.end), sys:['font', 'v'].includes(x.sys) ? x.sys : '',
     pauses:(Array.isArray(x.pauses) ? x.pauses.slice(-40) : []).filter(p => p && num(p.a)).map(p => ({a:num(p.a), ...(num(p.b) ? {b:num(p.b)} : {})})),
     parts:(Array.isArray(x.parts) ? x.parts.slice(0, 20) : []).filter(p => p && typeof p.k === 'string' && p.k).map(p => ({k:str(p.k, 60), name:str(p.name, 30) || 'Ami', av:str(p.av, 80) || 'gobi',
       color:safeColor(p.color, '#BEEAE6'), max:Math.min(6, Math.max(0, Math.round(num(p.max)))), u:/^[\w-]{1,40}$/.test(p.u || '') ? p.u : '', from:num(p.from), to:num(p.to), relay:p.relay === true}))};
@@ -228,6 +228,8 @@ async function spJoinRun(only){
       const s = {id:lid, title:meta.title || dayTitle(meta.date || Date.now()), date:meta.date || Date.now(), done:false, from, sp:{h:inv.from_user, s:inv.session_id},
         ...(gym ? {gym, gymN:gymName(gym)} : {}), ...(meta.pauses.length ? {pauses:meta.pauses} : {}),
         parts:[{pid:me.id, name:me.name, emoji:me.emoji, av:me.av || 'gobi', color:me.color, max:me.max, goal:goalOf(me), gv:4, events:[], hl:[], ...(mine.from ? {from:mine.from} : {})}]};
+      // Séance cotée chez l'organisateur : même système ici, à partir de ma cotation max (cotations.js)
+      if (meta.sys){ s.sys = meta.sys; setPartGmax(s, s.parts[0], profGmax(me, s.sys)); }
       S.sessions.push(s); S.sessions.sort((a, b) => a.date - b.date); S.activeId = lid;
       const st = SP[lid] = {h:inv.from_user, s:inv.session_id, q:{}, init:1}, m = spMem(lid);
       m.seeded = true; m.ok = true; m.full = Date.now(); m.parts = meta.parts; m.last = Date.now();

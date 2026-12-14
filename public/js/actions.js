@@ -90,7 +90,7 @@ function burstAdd(ev){
   return true;
 }
 // Bloc ajouté d'un toucher (sans style) ou depuis la roue (avec son style, et +10 % si c'est un antistyle)
-function addBloc(lv, el, st){
+function addBloc(lv, el, st, g){
   const part = cur().parts[V.tab || 0], fl = !!V.flash;
   const ax = !!(st && partAnti(part).includes(st));
   if (SERIES && (SERIES.sid !== cur().id || SERIES.tab !== (V.tab || 0))) seriesEnd();
@@ -98,10 +98,12 @@ function addBloc(lv, el, st){
   let ev;
   // Essai raté : compté, sans points. Essai raté et Flash restent actifs (plusieurs d'affilée) jusqu'à Réussi, un autre mode
   // ou un changement de page (v177 ; avant, ils ne valaient que pour le bloc suivant)
-  if (V.fail) ev = addEvent({k:'fail', lv, p:0, ...(st ? {st} : {})}, el);
+  const s0 = cur(), gr = g && isGraded(s0) && gradeFi(sysOf(s0), g) != null ? g : null; // séance cotée : la cotation du bloc
+  if (gr) lv = gradeLv(sysOf(s0), gr);
+  if (V.fail) ev = addEvent({k:'fail', lv, p:0, ...(gr ? {g:gr} : {}), ...(st ? {st} : {})}, el);
   else {
     if (fl) sfx.zap();
-    ev = addEvent({k:'bloc', lv, p:ptsIn(cur(), lv, part.max, fl, ax), ...(fl ? {fl:true} : {}), ...(st ? {st} : {}), ...(ax ? {ax:true} : {})}, el);
+    ev = addEvent({k:'bloc', lv, p:gr ? gradePts(sysOf(s0), gr, part.gmax, fl, ax) : ptsIn(cur(), lv, part.max, fl, ax), ...(gr ? {g:gr} : {}), ...(fl ? {fl:true} : {}), ...(st ? {st} : {}), ...(ax ? {ax:true} : {})}, el);
     if (ax) toast(`💪 Antistyle ${styleName(st).toLowerCase()} : +10 %`);
   }
   if (inSeries){ BURST = null; SERIES.evs.push(ev); seriesPlace(); save(); seriesIdle(); updateSession(false); }
@@ -127,6 +129,8 @@ async function doubleTapMsg(id){
   try { await sent; } catch(e){ refreshThread(); toast('📡 Pas de réseau, réessaie'); }
 }
 function popHeart(id){ const h = document.querySelector(`.msg[data-id="${id}"] .mlike`); if (h) restartAnim(h, 'pop'); }
+// Compteur d'un bouton de bloc : par couleur, ou par cotation dans une séance cotée
+const cntEl = (ev, fail) => ev.g && isGraded(cur()) ? $('#' + (fail ? 'fcntg' : 'cntg') + COTATIONS[sysOf(cur())].grades.indexOf(ev.g)) : $('#' + (fail ? 'fcnt' : 'cnt') + ev.lv);
 function addEvent(ev, btn){
   const s = cur(), part = s.parts[V.tab || 0];
   // Une action pendant la pause : la séance reprend toute seule
@@ -138,7 +142,7 @@ function addEvent(ev, btn){
   const P = pastStats(part.pid, s.id);
   const firstLv = !s.editing && !part.friend && ev.k === 'bloc' && ev.lv >= part.max && !P.lv.has(ev.lv) && blocCount(part, ev.lv) === 1;
   if (s.editing) P.n = 0;
-  if (firstLv) toast(`${ev.lv > part.max ? '🔥' : '⭐'} Premier ${lvName(ev.lv)} de ta vie, ${part.name} !`);
+  if (firstLv) toast(ev.g ? `${ev.lv > part.max ? '🔥' : '⭐'} Premier bloc de ce niveau (${ev.g}), ${part.name} !` : `${ev.lv > part.max ? '🔥' : '⭐'} Premier ${lvName(ev.lv)} de ta vie, ${part.name} !`);
   // v190 : plus de record de points ni d'objectif atteint en séance (points cachés) ; le score est révélé au récap
   if (ev.k === 'bloc'){
     const r = btn.getBoundingClientRect(), pos = {x:r.left + r.width/2, y:r.top + r.height/2};
@@ -150,7 +154,7 @@ function addEvent(ev, btn){
     sfx.max(); vibrate(30); // fin de chrono
   } else if (ev.k === 'fail'){
     sfx.fail(); vibrate(15); restartAnim(btn, 'hit');
-    const f = $('#fcnt'+ev.lv); if (f){ f.hidden = false; restartAnim(f, 'bump'); }
+    const f = cntEl(ev, true); if (f){ f.hidden = false; restartAnim(f, 'bump'); }
   } else {
     ev.k === 'push' ? sfx.push() : sfx.pull(); vibrate(10);
   }
@@ -163,7 +167,7 @@ function addEvent(ev, btn){
     if (P.bar && ev.sec > old){ toast(`✋ Record à la barre : ${fmtSec(ev.sec)} !`); setTimeout(sfx.record, 450); }
   }
   updateSession();
-  if (ev.k === 'bloc'){ restartAnim(btn, 'hit'); restartAnim($('#cnt'+ev.lv), 'bump'); }
+  if (ev.k === 'bloc'){ restartAnim(btn, 'hit'); const c = cntEl(ev, false); if (c) restartAnim(c, 'bump'); }
   return added;
 }
 
@@ -240,6 +244,11 @@ const A = {
         const g = guests().find(x => x.id === id); if (g) return guestPart(g);
         const p = S.profiles.find(x => x.id === id); if (!p) return null;
         return {pid:p.id, name:p.name, emoji:p.emoji, av:p.av || 'gobi', color:p.color, max:p.max, goal:goalOf(p), gv:4, events:[]}; }).filter(Boolean)};
+    // Cotation choisie (cotations.js) : chaque grimpeur part de sa cotation max dans ce système, sa bande de couleur sert aux stats
+    if (V.sys && V.sys !== 'couleurs'){
+      s.sys = V.sys;
+      s.parts.forEach(p => { const prof = S.profiles.find(x => x.id === p.pid); setPartGmax(s, p, prof ? profGmax(prof, s.sys) : defaultGmax(s.sys, p.max)); });
+    }
     S.sessions.push(s); S.activeId = s.id; save(); sendFriendParts(); // invitations aux amis
     sfx.start(); go({name:'session', tab:0});
   },
@@ -250,8 +259,17 @@ const A = {
   fail(){ seriesEnd(); V.fail = true; V.flash = false; sfx.tap(); vibrate(10); updateFlash(); },
   // Série choisie dans la fenêtre de l'appui long (fiches.js, seriesSheet)
   seriesPick(el){ closeSheet(); sfx.select(); vibrate(10); seriesStart(el.dataset.k, el.dataset.v === 'auto' ? 'auto' : +el.dataset.v); },
-  bloc(el){ addBloc(+el.dataset.lv, el, null); },
-  wheelPick(el){ const W = WHEEL; closeWheel(); if (W) addBloc(W.lv, W.btn, el.dataset.st); },
+  bloc(el){ addBloc(+el.dataset.lv, el, null, el.dataset.g); },
+  wheelPick(el){ const W = WHEEL; closeWheel(); if (W) addBloc(W.lv, W.btn, el.dataset.st, W.g); },
+  allGrades(){ sfx.tap(); V.allG = !V.allG; const y = appY(); render(); scrollApp(y); },
+  gmaxOpen(){ sfx.tap(); gmaxSheet(); },
+  gmaxPick(el){
+    const s = cur(), part = s.parts[V.tab || 0], g = el.dataset.g; if (!part) return;
+    setPartGmax(s, part, g);
+    const prof = S.profiles.find(x => x.id === part.pid);
+    if (prof){ prof.gmax = {...(prof.gmax || {}), [sysOf(s)]:g}; } // retenue pour les prochaines séances dans ce système
+    save(); closeSheet(); sfx.select(); render();
+  },
   wheelClose(){ closeWheel(); },
   pAnti(el){
     const id = el.dataset.v, a = draft.anti || [];
@@ -535,6 +553,7 @@ const A = {
     // Une peau qui se confondrait avec les cheveux les fait passer au brun
     d.av = AvatarKit.key(AvatarKit.fitHair(a)); k === 'acc' ? sfx.select() : sfx.tap(); redraw();
   },
+  sysPick(el){ sfx.tap(); V.sys = el.dataset.v; S.lastSys = V.sys; save(); const y = appY(); render(); scrollApp(y); },
   gymPick(el){ sfx.tap(); V.gym = V.gym === el.dataset.id ? null : el.dataset.id; render(); },
   gymQuick(el){ sfx.select(); V.gym = addGym(el.dataset.v); save(); render(); },
   setLiveTheme(el){ S.liveTheme = el.dataset.v; save(); sfx.tap(); actvSoon(0); const y = appY(); render(); scrollApp(y); },

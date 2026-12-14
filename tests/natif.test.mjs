@@ -7,15 +7,18 @@ test('bouton retour', async () => {
   const app = await openDemo();
   const { page } = app;
   try {
-    await page.evaluate(() => { document.querySelector('#ov')?.remove(); go({name:'settings'}); openSheet('<p>Fenêtre de test</p>'); });
+    await page.evaluate(() => { document.querySelector('#ov')?.remove(); go({name:'settings'}); });
+    await page.waitForFunction(() => V.name === 'settings', null, {timeout:3000});
+    await page.evaluate(() => openSheet('<p>Fenêtre de test</p>'));
     await page.evaluate(() => nativeBack());
     assert.equal(await page.evaluate(() => !!document.querySelector('#ov')), false, 'la fenêtre se ferme d’abord');
     assert.equal(await page.evaluate(() => V.name), 'settings', 'on reste sur la page');
     await page.evaluate(() => nativeBack());
-    assert.equal(await page.evaluate(() => V.name), 'home', 'puis retour à l’accueil');
+    await page.waitForFunction(() => V.name === 'home', null, {timeout:3000}); // après la transition d'écran
     await page.evaluate(() => go({name:'guide', back:{name:'settings'}}));
+    await page.waitForFunction(() => V.name === 'guide', null, {timeout:3000});
     await page.evaluate(() => nativeBack());
-    assert.equal(await page.evaluate(() => V.name), 'settings', 'retour à l’écran précédent');
+    await page.waitForFunction(() => V.name === 'settings', null, {timeout:3000}); // retour à l'écran précédent
     assert.deepEqual(app.errors, []);
   } finally { await app.close(); }
 });
