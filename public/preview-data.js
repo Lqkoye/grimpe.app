@@ -1,6 +1,6 @@
-/* Aperçu local explicite : données fictives et stockage séparé de grimpe.v1. */
+/* Aperçu explicite (?demo=1, en local ou sur le site de test) : données fictives et stockage séparé de grimpe.v1. */
 (() => {
-  if (!['localhost','127.0.0.1','[::1]'].includes(location.hostname) || new URLSearchParams(location.search).get('demo') !== '1') return;
+  if (new URLSearchParams(location.search).get('demo') !== '1') return;
   const now = Date.now();
   const profiles = [
     {id:'demo-camille',name:'Camille',emoji:'🦊',color:'#D3E8E3',max:3,goal:2600,autoGoal:false},
