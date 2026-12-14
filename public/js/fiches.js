@@ -174,6 +174,34 @@ async function exportData(){
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   done();
 }
+// Export en tableur (CSV) : une ligne par séance terminée et par grimpeur, lisible dans Excel, Numbers ou Google Sheets
+// (séparateur « ; » et marque UTF-8 pour les accents dans Excel en français)
+function sessionsCsv(){
+  const q = v => { const t = v == null ? '' : String(v); return /[;"\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const head = ['Date', 'Heure', 'Durée (min)', 'Séance', 'Salle', 'Grimpeur', 'Niveau max', 'Blocs réussis', 'Flashs', 'Essais ratés',
+    ...LEVELS.map(L => 'Blocs ' + L.name.toLowerCase()), 'Renfo (actions)', 'Score /100', 'Ressenti (1 à 5)', 'Récup', 'Note'];
+  const rows = [head];
+  S.sessions.filter(s => s.done).sort((a, b) => a.date - b.date).forEach(s => s.parts.forEach(p => {
+    const ev = p.events || [], blocs = ev.filter(e => e.k === 'bloc'), d = new Date(s.date), end = sessEnd(s);
+    rows.push([d.toLocaleDateString('fr-FR'), d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}),
+      end ? Math.max(0, Math.round((end - s.date)/60000)) : '', s.title || '', sGym(s), p.name || '',
+      LEVELS[p.max] ? LEVELS[p.max].name : '', blocs.length, blocs.filter(e => e.fl).length, ev.filter(e => e.k === 'fail').length,
+      ...LEVELS.map((L, lv) => blocs.filter(e => e.lv === lv).length), ev.filter(e => e.k !== 'bloc' && e.k !== 'fail').length,
+      partScore(s, p) || '', (p.note && p.note.mood) || p.mood || '', s.recup ? 'oui' : '', (p.note && p.note.text) || '']);
+  }));
+  return '﻿' + rows.map(r => r.map(q).join(';')).join('\r\n') + '\r\n';
+}
+async function exportCsv(){
+  const n = S.sessions.filter(s => s.done).length;
+  if (!n){ sfx.undo(); toast('Pas encore de séance terminée à exporter'); return; }
+  const name = `seances-${new Date().toISOString().slice(0,10)}.csv`, file = new File([sessionsCsv()], name, {type:'text/csv'});
+  try {
+    if (navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'Mes séances'}); sfx.select(); return; }
+  } catch(e){ if (e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  sfx.select(); toast(`📊 ${plural(n, 'séance')} exportée${n > 1 ? 's' : ''}`);
+}
 // Fusionne une sauvegarde : ajoute les profils et séances absents, ne touche pas à l'existant
 async function importFile(f){
   let d;

@@ -319,7 +319,7 @@ function friendsView(){
    Mon QR code (lien ${APP_URL}/?ami=CODE) dans « Ajouter un ami » ; « Scanner » lit celui d'un ami avec l'appareil photo.
    Le lien marche aussi depuis l'appareil photo du téléphone (main.js, friendLink). Bibliothèques chargées à la demande
    (public/vendor : qrcode-generator, MIT ; jsQR, Apache 2.0). */
-const APP_URL = 'https://app.nobo-app.workers.dev';
+const APP_URL = (window.GRIMPE_CONFIG || {}).appUrl || location.origin; // config.js
 const LIBS = {};
 const loadLib = (src, name) => LIBS[src] || (LIBS[src] = new Promise((ok, ko) => {
   if (window[name]) return ok(window[name]);

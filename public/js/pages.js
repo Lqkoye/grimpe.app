@@ -287,6 +287,7 @@ function settingsView(){
     <div class="list">
       ${meP() && partsOf(meP().id).length ? `<button class="srow" data-a="openAllTime"><span class="ri">${sym('📈')}</span><b>Mes stats depuis le début<small>Tout ce que tu as grimpé depuis ta première séance</small></b><i>›</i></button>` : ''}
       <button class="srow" data-a="exportData"><span class="ri">${sym("💾")}</span><b>Sauvegarder mes données<small>Dernière sauvegarde : ${last}</small></b>${needsBackup() ? '<em class="rdot"></em>' : ''}<i>›</i></button>
+      <button class="srow" data-a="exportCsv"><span class="ri">${sym("📊")}</span><b>Exporter en tableur<small>Fichier CSV : une ligne par séance, pour Excel ou Google Sheets</small></b><i>›</i></button>
       <button class="srow" data-a="importData"><span class="ri">${sym("📂")}</span><b>Restaurer une sauvegarde</b><i>›</i></button>
       ${NoboSync.user() ? `<button class="srow" data-a="openBackups"><span class="ri">${ui('clock')}</span><b>Versions en ligne<small>Revenir à l'état d'un jour précédent</small></b><i>›</i></button>` : ''}
     </div>
@@ -1128,7 +1129,7 @@ const siteVersion = () => (window.caches ? caches.keys() : Promise.resolve([])).
 // nobo.review = date de la dernière demande ou du dernier passage par « Noter Nobbo » (téléphone).
 const APP_STORE_ID = '6828094133', REVIEW_URL = `https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`, REVIEW_GAP = 60*864e5;
 const reviewPlugin = () => { const C = window.Capacitor; return IS_NATIVE && C && C.Plugins && C.Plugins.NobboWidget; };
-const rateShow = () => IS_NATIVE || /iPhone|iPad|iPod/.test(navigator.userAgent);
+const rateShow = () => /iPhone|iPad|iPod/.test(navigator.userAgent); // App Store seulement : pas encore de fiche Play Store
 const reviewLast = () => { try { return +localStorage.getItem('nobo.review') || 0; } catch(e){ return 0; } };
 const reviewMark = () => { try { localStorage.setItem('nobo.review', String(Date.now())); } catch(e){} };
 function reviewMaybe(s){

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Même règle de sécurité que _headers, pour l'appli native où les en-têtes du site ne s'appliquent pas (à garder identique) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OJS/IKcjQw2dkL7lLaOJ1OVebMZwZUlondmCtpk/9jI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://media.giphy.com https://*.giphy.com; font-src 'self'; connect-src 'self' https://dfquvsdneiunsuhvkmms.supabase.co https://api.giphy.com; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OJS/IKcjQw2dkL7lLaOJ1OVebMZwZUlondmCtpk/9jI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://media.giphy.com https://*.giphy.com; font-src 'self'; connect-src 'self' https://*.supabase.co https://api.giphy.com; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F8F9F6">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -42,6 +42,7 @@
 <canvas id="fx"></canvas>
 <div id="toast"></div>
 
+<script src="config.js"></script>
 <script src="nobo-errors.js"></script>
 <script src="nobo-store.js"></script>
 <script src="preview-data.js"></script>
@@ -68,5 +69,6 @@
 <script src="js/actions.js"></script>
 <script src="js/actions-amis.js"></script>
 <script src="js/main.js"></script>
+<script src="js/natif.js"></script>
 </body>
 </html>

@@ -3,13 +3,16 @@
    Appli iPhone (Capacitor) : notifications Apple ; le jeton de l'iPhone est rangé sous « apns:<jeton> » (36_notifications_iphone.sql). */
 'use strict';
 const NoboPush = (() => {
-  const VAPID = 'BPK0ZQKwXo8-2H_o202raf_jSL41ch2QdmFJ2L5We2PZvoc_af02QLabKG5Usy18vPKo20U-BDw3iHqkp9GShzI';
+  const VAPID = (window.GRIMPE_CONFIG || {}).vapidPublicKey || ''; // config.js
   const SYNC_K = 'nobo.push.synced', TOKEN_K = 'nobo.apns';
   const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   const NP = () => isNative() && window.Capacitor.Plugins ? window.Capacitor.Plugins.PushNotifications : null;
+  // Jeton natif : « apns:<jeton> » sur iPhone, « fcm:<jeton> » sur Android (Firebase) ; la fonction serveur push sait envoyer aux deux
+  const android = () => !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android');
+  const PREFIX = () => android() ? 'fcm:' : 'apns:';
   let state = 'unknown';
   const key = () => Uint8Array.from(atob(VAPID.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - VAPID.length % 4) % 4)), c => c.charCodeAt(0));
   const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch(e){} };
@@ -27,10 +30,12 @@ const NoboPush = (() => {
     const timer = setTimeout(() => done(null), 15000);
     try { await P.register(); } catch(e){ done(null); }
     const tok = await got; clearTimeout(timer); h1.remove(); h2.remove();
-    return tok && /^[0-9a-f]{64,200}$/i.test(tok) ? tok.toLowerCase() : null;
+    if (!tok) return null;
+    if (android()) return /^[\w:-]{20,4096}$/.test(tok) ? tok : null;   // jeton Firebase : lettres, chiffres, « : », « - », « _ »
+    return /^[0-9a-f]{64,200}$/i.test(tok) ? tok.toLowerCase() : null;
   }
   async function apnsSave(tok){
-    await NoboSync.rest('POST', 'rpc/push_register', {ep:'apns:' + tok});
+    await NoboSync.rest('POST', 'rpc/push_register', {ep:PREFIX() + tok});
     store(TOKEN_K, tok); store(SYNC_K, String(Date.now()));
   }
   // Toucher une notification (même appli fermée : iOS garde l'événement jusqu'à ce qu'on l'écoute) et notification reçue
@@ -109,7 +114,7 @@ const NoboPush = (() => {
   async function disable(){
     if (isNative()){
       const tok = apnsToken();
-      if (tok){ try { await NoboSync.rest('DELETE', `push_subscriptions?endpoint=eq.${encodeURIComponent('apns:' + tok)}`); } catch(e){} }
+      if (tok){ try { await NoboSync.rest('DELETE', `push_subscriptions?endpoint=eq.${encodeURIComponent(PREFIX() + tok)}`); } catch(e){} }
       store(TOKEN_K, null);
       try { await NP().unregister(); } catch(e){}
       await refreshState();
@@ -144,6 +149,6 @@ const NoboPush = (() => {
     try { if (!('setAppBadge' in navigator)) return; n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch(e){}
   }
   // Adresse de l'abonnement push de cet appareil (null si les notifications sont coupées) : sert à la présence à l'écran
-  const endpoint = () => isNative() ? Promise.resolve(apnsToken() ? 'apns:' + apnsToken() : null) : current().then(s => s ? s.endpoint : null).catch(() => null);
+  const endpoint = () => isNative() ? Promise.resolve(apnsToken() ? PREFIX() + apnsToken() : null) : current().then(s => s ? s.endpoint : null).catch(() => null);
   return {init, enable, disable, refreshState, setBadge, endpoint, onOpen, state:() => state};
 })();
