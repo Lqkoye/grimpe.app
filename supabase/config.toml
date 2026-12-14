@@ -1,0 +1,17 @@
+# Réglages du projet pour la CLI Supabase (le reste garde les valeurs par défaut).
+project_id = "grimpe-app"
+
+[auth]
+site_url = "http://localhost:8765"
+
+[auth.email]
+# Connexion par code à 6 chiffres reçu par e-mail (pas de lien magique)
+enable_signup = true
+otp_length = 6
+
+# Ces deux fonctions vérifient elles-mêmes qui les appelle
+[functions.push]
+verify_jwt = false
+
+[functions.ics]
+verify_jwt = false
