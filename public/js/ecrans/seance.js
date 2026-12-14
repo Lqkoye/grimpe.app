@@ -4,14 +4,14 @@ function setupPicker(){
   const pick = (id, who, small) => `<button class="pickc ${V.sel.includes(id) ? 'on' : ''}" data-a="toggleSel" data-id="${id}">${avatar(who, 52)}<span><b>${esc(who.name)}</b><small>${small}</small></span><i class="chk">✓</i></button>`;
   const fr = NoboSync.user() ? NoboSocial.friends() : [], me = meP();
   // Mon profil est toujours de la séance
-  return `<div class="pick"><div class="pickc on">${avatar(me, 52)}<span><b>${esc(me.name)}</b><small>${dot(me.max)} max ${lvName(me.max)}</small></span><i class="chk">✓</i></div></div>
+  return `<div class="pick"><div class="pickc on">${avatar(me, 52)}<span><b>${esc(me.name)}</b><small>${maxLabel(me, V.sys)}</small></span><i class="chk">✓</i></div></div>
     ${fr.length ? `<label class="lbl">Avec des amis</label><p class="hint" style="margin-top:-4px">Ils reçoivent une invitation. S'ils l'acceptent, leur séance est envoyée dans leur compte à la fin.</p>
-    <div class="pick">${fr.map(a => pick('f:' + a.id, a, `${dot(a.max)} max ${lvName(a.max)}`)).join('')}</div>` : ''}
+    <div class="pick">${fr.map(a => pick('f:' + a.id, a, maxLabel(a, V.sys))).join('')}</div>` : ''}
     <label class="lbl">Avec quelqu'un sans compte</label><p class="hint" style="margin-top:-4px">Ses séances restent sur ton téléphone. Quand il aura un compte Nobbo, tu pourras toutes les lui envoyer.</p>
     <div class="pick">${activeGuests().map(g => pick(g.id, g, guestSub(g))).join('')}${guestAddBtn('guestNew')}</div>`;
 }
 // Invité : niveau, ou « première séance » pour un débutant
-const guestSub = g => g.newbie ? 'Première séance : niveau calculé à la fin' : `${dot(g.max)} max ${lvName(g.max)}`;
+const guestSub = g => g.newbie ? 'Première séance : niveau calculé à la fin' : maxLabel(g, V.name === 'setup' ? V.sys : null);
 const guestAddBtn = a => `<button class="pickc guest-add" data-a="${a}"><span class="ga-plus">${ui('plus')}</span><span><b>Ajouter un invité</b><small>Quelqu'un qui n'a pas encore de compte</small></span></button>`;
 function setupView(){
   if (V.gym === undefined) V.gym = gyms().some(g => g.id === S.lastGym) ? S.lastGym : (gyms()[0] || {}).id || null; // la dernière salle
@@ -44,12 +44,12 @@ function sessionView(){
   ${s.editing ? '<div class="editban">Modification d’une séance terminée</div>' : openPause(s) ? `<div class="pauseban"><span>${noboIcon('octagon-pause')}<b>Séance en pause</b><small>depuis ${fmtDur(Date.now() - openPause(s).a)} · ne compte pas dans la durée</small></span>${s.sp ? '' : `<button class="btn sm" data-a="pauseToggle">${noboIcon('play')} Reprendre</button>`}</div>` : ''}
   ${s.sp && spTabs(s) ? spTabs(s) : s.parts.length > 1 ? `<div class="tabs" aria-label="Grimpeur actif">${s.parts.map((q,j) => { const nbq=q.events.filter(e => e.k === 'bloc').length, done=false;
     return `<button class="tab ${j===i?'on':''}" data-a="tab" data-i="${j}" aria-pressed="${j===i}"><span class="mini ${done?'done':''}" id="mini${j}"><svg viewBox="0 0 44 44"><circle class="b" cx="22" cy="22" r="19"/><circle class="f" cx="22" cy="22" r="19" stroke-dasharray="${MCIRC}" stroke-dashoffset="${q.events.length ? 0 : MCIRC}"/></svg>${avatar(q,34)}</span><span><b>${esc(q.name)}</b><small id="tabpts${j}">${nbq} bloc${nbq > 1 ? 's' : ''}</small></span></button>`; }).join('')}</div>`
-    : `<div class="climber-current">${avatar(part,28)}<b>${esc(part.name)}</b>${isGraded(s) && !ro ? `<button class="gmaxbtn" data-a="gmaxOpen">${dot(part.max)} Max ${esc(part.gmax || '?')} · ${sysName(sysOf(s))}</button>` : `<small>${dot(part.max)} Niveau ${lvName(part.max)}</small>`}</div>`}
+    : `<div class="climber-current">${avatar(part,28)}<b>${esc(part.name)}</b>${isGraded(s) && !ro ? `<button class="gmaxbtn" data-a="gmaxOpen">Max ${esc(part.gmax || '?')} · ${sysName(sysOf(s))}</button>` : `<small>${dot(part.max)} Niveau ${lvName(part.max)}</small>`}</div>`}
   ${s.editing || s.sp ? '' : `<div id="duo">${duoHTML(s)}</div>`}
   ${canAddPart(s) ? `<button class="addpart" data-a="addPart">${ui('plus')} Ajouter un ami</button>` : ''}
   ${s.sp ? spBanner(s, ro) : invBanner(s, part, i)}
   <div class="hero"><div class="ringw"><svg class="ring" id="ring" viewBox="0 0 120 120" aria-label="Couleurs de la séance"><circle class="rbg" cx="60" cy="60" r="52"/>
-    ${SEGS.map(g => (g.outline ? `<circle class="seg ol" id="sego${g.id}" cx="60" cy="60" r="52" stroke="#BDC7D0" style="stroke-dasharray:0 ${CIRC}"/>` : '') + `<circle class="seg${g.fail ? ' fail' : ''}" id="seg${g.id}" cx="60" cy="60" r="52" stroke="${g.c}" style="stroke-dasharray:0 ${CIRC}"/>`).join('')}</svg>
+    ${SEGS.map(g => (g.outline && !isGraded(s) ? `<circle class="seg ol" id="sego${g.id}" cx="60" cy="60" r="52" stroke="#BDC7D0" style="stroke-dasharray:0 ${CIRC}"/>` : '') + `<circle class="seg${g.fail ? ' fail' : ''}" id="seg${g.id}" cx="60" cy="60" r="52" ${isGraded(s) && g.lv != null ? `style="stroke:${gradeTint(g.lv)};stroke-dasharray:0 ${CIRC}"` : `stroke="${g.c}" style="stroke-dasharray:0 ${CIRC}"`}/>`).join('')}</svg>
     <div class="rin"><div class="who">${ro ? esc(ro.name) : 'Ta séance'}</div><div class="pts" id="pts" aria-live="polite">0</div><div class="goal" id="ringsub">blocs</div><div id="donebadge"></div></div></div>
     <div class="pills">${s.editing ? '' : `<div class="clockpill ${openPause(s) ? 'paused' : ''}">${ui('clock')}<span id="sclock">0:00</span></div>`}
     ${ro ? '' : `<button class="restpill" data-a="restMenu">${ui('clock')} Repos</button>`}${s.editing || s.sp ? '' : `<button class="restpill ${openPause(s) ? 'on' : ''}" data-a="pauseToggle" aria-pressed="${!!openPause(s)}">${noboIcon(openPause(s) ? 'play' : 'octagon-pause')} ${openPause(s) ? 'Reprendre' : 'Pause'}</button>`}${ro ? '' : `<button class="restpill" data-a="noteMenu">${part.note?.mood ? moodFace(part.note.mood, true) : ui('note')} Ressenti</button>`}</div></div>
@@ -68,8 +68,8 @@ function blocsSection(part){
 // Séance cotée : une ligne par cotation autour du max du grimpeur (toutes avec « Toutes les cotations »)
 function gradeBlocs(part){
   const sys = sysOf(cur()), list = gradeWindow(sys, part.gmax, V.allG), G = COTATIONS[sys].grades;
-  return `<div class="blocs graded" id="blocs">${list.map(g => { const lv = gradeLv(sys, g), L = LEVELS[lv], i = G.indexOf(g), n = blocCountG(part, g);
-    return `<button class="bloc ${L.id}" style="--c:${L.c}" data-a="bloc" data-lv="${lv}" data-g="${g}" aria-label="Ajouter un bloc ${g}">${hold(lv,'bloc')}<span class="bn gname">${g}</span>${g===part.gmax?'<span class="tag">max</span>':''}<span class="bloc-counts"><span class="cnt" id="cntg${i}" ${n?'':'hidden'}>×${n}</span><span class="fcnt" id="fcntg${i}" hidden></span></span><span class="bloc-add" aria-hidden="true">${ui('plus')}</span></button>`; }).join('')}</div>
+  return `<div class="blocs graded" id="blocs">${list.map(g => { const lv = gradeLv(sys, g), i = G.indexOf(g), n = blocCountG(part, g);
+    return `<button class="bloc gbloc" data-a="bloc" data-lv="${lv}" data-g="${g}" aria-label="Ajouter un bloc ${g}"><span class="bn gname">${g}</span>${g===part.gmax?'<span class="tag">max</span>':''}<span class="bloc-counts"><span class="cnt" id="cntg${i}" ${n?'':'hidden'}>×${n}</span><span class="fcnt" id="fcntg${i}" hidden></span></span><span class="bloc-add" aria-hidden="true">${ui('plus')}</span></button>`; }).join('')}</div>
     <button class="linkbtn allg" data-a="allGrades">${V.allG ? 'Autour de mon max seulement' : 'Toutes les cotations'}</button>`;
 }
 function renfoSection(part){
@@ -121,9 +121,9 @@ function updateFlash(){
 }
 function evLabel(e){
   const prj = e.prj && S.projects.find(x => x.id === e.prj);
-  if (e.k === 'fail') return `${dot(e.lv)} Essai raté · ${prj ? (sym("📒") + " ") + esc(prj.name) : esc(evGrade(e))}${e.st ? ' · ' + styleName(e.st).toLowerCase() : ''}`;
+  if (e.k === 'fail') return `${e.g ? '' : dot(e.lv) + ' '}Essai raté · ${prj ? (sym("📒") + " ") + esc(prj.name) : esc(evGrade(e))}${e.st ? ' · ' + styleName(e.st).toLowerCase() : ''}`;
   if (prj) return `${dot(e.lv)} ${sym("📒")} Projet réussi · ${esc(prj.name)}`;
-  if (e.k === 'bloc') return `${dot(e.lv)} Bloc ${esc(evGrade(e))}${e.st ? ' · ' + styleName(e.st).toLowerCase() : ''}${e.fl ? (" " + sym("⚡") + " flash") : ''}${e.ax ? ' · antistyle' : ''}`;
+  if (e.k === 'bloc') return `${e.g ? '' : dot(e.lv) + ' '}Bloc ${esc(evGrade(e))}${e.st ? ' · ' + styleName(e.st).toLowerCase() : ''}${e.fl ? (" " + sym("⚡") + " flash") : ''}${e.ax ? ' · antistyle' : ''}`;
   const more = (e.fg ? ` · ${e.fg} doigts` : '') + (e.kg ? ` · ${fmtKg(e.kg)}` : '');
   if (e.k === 'pull') return `${sym("💪")} ${e.n} traction${e.n > 1 ? 's' : ''}${more}`;
   if (e.k === 'edge') return `${sym("🪨")} ${e.n} traction${e.n > 1 ? 's' : ''} sur ${e.mm} mm${more}`;

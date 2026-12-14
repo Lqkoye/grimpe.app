@@ -147,8 +147,11 @@ function highlights(part, sid){
   part.events.filter(e => e.k === 'bloc' && e.prj).forEach(e => { const pr = S.projects.find(x => x.id === e.prj); if (!pr) return; const inf = projInfo(pr);
     H.push({i:'📒', t:`Projet réussi : ${pr.name} !`, s:`Après ${plural(inf.tries, 'essai')} sur ${plural(inf.sessions, 'séance')}`, lv:pr.lv}); });
   if (!P.n) H.push({i:'🎉', t:'Première séance !', s:"Le début d'une longue série"});
-  lvs.forEach(lv => { if (lv >= part.max && !P.lv.has(lv)) H.push({i:lv > part.max ? '🔥' : '⭐', t:`Premier bloc ${lvName(lv)} !`, s:lv > part.max ? 'Au-dessus de ton niveau max' : 'À ton niveau max', lv}); });
-  flv.forEach(lv => { if (lv >= part.max && !P.fl.has(lv)) H.push({i:'⚡', t:`Premier flash ${lvName(lv)} !`, s:'Du premier coup, respect', lv}); });
+  // Séance cotée : on parle en cotations (« Premier bloc en 7A »), sans couleur de prise
+  const gr = hasGrades(part), topG = (lv, fl) => { const g = blocs.filter(e => e.lv === lv && e.g && (!fl || e.fl)).map(e => e.g).sort((a, b) => fiAny(b) - fiAny(a))[0]; return g || lvName(lv); };
+  const lvW = (lv, fl) => gr ? `en ${topG(lv, fl)}` : lvName(lv), lvK = lv => gr ? undefined : lv;
+  lvs.forEach(lv => { if (lv >= part.max && !P.lv.has(lv)) H.push({i:lv > part.max ? '🔥' : '⭐', t:`Premier bloc ${lvW(lv)} !`, s:lv > part.max ? 'Au-dessus de ton niveau max' : 'À ton niveau max', lv:lvK(lv)}); });
+  flv.forEach(lv => { if (lv >= part.max && !P.fl.has(lv)) H.push({i:'⚡', t:`Premier flash ${lvW(lv, true)} !`, s:'Du premier coup, respect', lv:lvK(lv)}); });
   if (P.n){
     const rec = (v, old, i, what, unit) => { if (v > old) H.push({i, t:`Record ${what} !`, s:`${fmt(v)} ${unit}${old ? ` · avant : ${fmt(old)}` : ''}`}); };
     // Meilleur score (v190, à la place du record de points)
@@ -175,7 +178,7 @@ function highlights(part, sid){
   const wk = weekIdx(date), streak = streakInfo(after.weeks, date).n;
   if (!before.weeks.has(wk) && streak >= 2) H.push({i:'🔥', t:`${streak} semaines d'affilée !`, s:'Ta flamme brûle toujours plus fort'});
   const pers = LEVELS.map((_, lv) => lv).filter(lv => lv >= part.max - 1 && blocCount(part, lv) && failsBeforeSuccess(part, lv) >= 3).pop();
-  if (pers != null) H.push({i:'🧠', t:`Persévérance : ${lvName(pers)} après ${failsBeforeSuccess(part, pers)} essais ratés`, s:"Tu n'as rien lâché", lv:pers});
+  if (pers != null) H.push({i:'🧠', t:`Persévérance : ${gr ? topG(pers) : lvName(pers)} après ${failsBeforeSuccess(part, pers)} essais ratés`, s:"Tu n'as rien lâché", lv:lvK(pers)});
   // Badges gagnés pendant cette séance : le plus haut palier de chaque famille (le 1er de « Séances » doublonne « Première séance »)
   BADGE_FAMS.forEach(f => {
     const won = BADGES.filter(b => b.f === f && !b.ok(before) && b.ok(after) && !(f.id === 'seances' && b.k === 0)).pop();

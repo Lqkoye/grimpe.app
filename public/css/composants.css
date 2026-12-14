@@ -17,3 +17,14 @@ html, body { font-family: var(--font-text); }
 .gmaxg { padding: 13px 0; border-radius: var(--radius-m); border: 2px solid transparent; color: var(--text);
   background: color-mix(in srgb, var(--c) 26%, var(--card2)); font: 800 var(--fs-m) var(--font-text); }
 .gmaxg.on { border-color: var(--acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 25%, transparent); }
+
+/* Séance cotée : lignes neutres, sans prise ; la cotation au premier plan */
+.blocs.graded .gbloc { --c: var(--card); background: var(--card); border: 1.5px solid var(--line); box-shadow: 0 3px 0 var(--line); color: var(--text); }
+.blocs.graded .gbloc:active { box-shadow: 0 0 0 var(--line); }
+.blocs.graded .gname { font-size: var(--fs-xl); font-weight: 800; letter-spacing: -.4px; }
+.blocs.flash .gbloc { box-shadow: 0 3px 0 var(--line), 0 0 0 3px var(--gold); }
+.gmaxg { background: var(--card2); }
+.gmaxg.on { background: var(--tint, var(--card2)); color: var(--acc); }
+.wh-c.graded .wh-g { font: 800 28px/1 var(--font-text); color: var(--text); }
+.gdot { display: inline-flex; align-items: baseline; gap: 2px; font-weight: 800; }
+.gdot b { font-weight: 700; font-size: .85em; opacity: .7; }

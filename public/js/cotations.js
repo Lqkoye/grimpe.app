@@ -72,5 +72,18 @@ function gmaxSheet(){
   const sys = sysOf(s), G = COTATIONS[sys].grades;
   openSheet(`<h2>Ta cotation max</h2>
     <p class="hint">Le bloc le plus dur que tu réussis en général, en ${esc(sysName(sys))}. Il sert à doser les points et le score de ta séance.</p>
-    <div class="gmaxgrid">${G.map(g => `<button class="gmaxg ${g === part.gmax ? 'on' : ''}" style="--c:${LEVELS[gradeLv(sys, g)].c}" data-a="gmaxPick" data-g="${g}" aria-pressed="${g === part.gmax}">${g}</button>`).join('')}</div>`);
+    <div class="gmaxgrid">${G.map(g => `<button class="gmaxg ${g === part.gmax ? 'on' : ''}" data-a="gmaxPick" data-g="${g}" aria-pressed="${g === part.gmax}">${g}</button>`).join('')}</div>`);
 }
+
+/* ---------- Affichage adapté au système (pas de prises de couleur pour les cotations) ---------- */
+// Teinte d'une bande dans une séance cotée : la couleur d'accent, de plus en plus soutenue avec la difficulté
+const gradeTint = lv => `color-mix(in srgb, var(--acc) ${28 + lv*12}%, var(--card2))`;
+const hasGrades = p => !!p && (p.events || []).some(e => e.g);
+const fiAny = g => gradeFi('font', g) ?? gradeFi('v', g) ?? 0;
+// Blocs réussis par cotation, du plus dur au plus facile : [[cotation, nombre], …]
+function gradeTally(p){
+  const m = new Map(); (p.events || []).forEach(e => { if (e.k === 'bloc' && e.g) m.set(e.g, (m.get(e.g) || 0) + 1); });
+  return [...m].sort((a, b) => fiAny(b[0]) - fiAny(a[0]));
+}
+// Niveau d'un grimpeur selon le système choisi : « max 6A » en cotation, sinon sa couleur
+const maxLabel = (who, sys) => sys && sys !== 'couleurs' ? `max ${esc(profGmax(who, sys))}` : `${dot(who.max)} max ${lvName(who.max)}`;

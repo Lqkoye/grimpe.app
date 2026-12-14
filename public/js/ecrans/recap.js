@@ -22,7 +22,7 @@ function sessionShape(s, p){
 // other : séance d'un ami (titre à la 3e personne, pas de comparaison avec mes séances)
 function sessionAnalysis(s, p, other){
   const sh = sessionShape(s, p); if (!sh) return '';
-  const {ev, t0, D, blocs, peak} = sh;
+  const {ev, t0, D, blocs, peak} = sh, graded = hasGrades(p); // séance cotée : frise sans prises de couleur
   // Coup de fatigue : les derniers blocs nettement plus faciles que ceux du pic
   let tired = null;
   if (peak && blocs.length >= 6 && D >= 45*60000){
@@ -44,7 +44,7 @@ function sessionAnalysis(s, p, other){
   const ticks = []; for (let m = 0; m*60000 <= D; m += step) ticks.push(m);
   const svg = `<svg class="tl" viewBox="0 0 ${VW} ${VH}">
     <defs><linearGradient id="tlg${p.pid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc)" stop-opacity=".13"/><stop offset="1" style="stop-color:var(--acc)" stop-opacity="0"/></linearGradient></defs>
-    ${LEVELS.map((Lv, lv) => `<line x1="${L}" x2="${L + PW}" y1="${rowY(lv)}" y2="${rowY(lv)}" class="tl-grid"/><image href="${holdPath(lv)}" x="1" y="${rowY(lv)-7}" width="14" height="14"/>`).join('')}
+    ${LEVELS.map((Lv, lv) => `<line x1="${L}" x2="${L + PW}" y1="${rowY(lv)}" y2="${rowY(lv)}" class="tl-grid"/>${graded ? '' : `<image href="${holdPath(lv)}" x="1" y="${rowY(lv)-7}" width="14" height="14"/>`}`).join('')}
     <line x1="${L}" x2="${L + PW}" y1="${baseY}" y2="${baseY}" class="tl-axis"/>
     ${peak ? `<rect x="${X(peak.a)}" y="${T - 8}" width="${Math.max(4, X(peak.b) - X(peak.a))}" height="${PH + 8}" rx="6" class="tl-peak"/>
       <text x="${(X(peak.a) + X(peak.b))/2}" y="${T - 1}" text-anchor="middle" class="tl-peakt">pic de forme</text>` : ''}
@@ -53,10 +53,10 @@ function sessionAnalysis(s, p, other){
     <path d="${line}" class="tl-line"/>
     <text x="${VW - 2}" y="${T + 3}" text-anchor="end" class="tl-lbl">${fmt(maxPts)}</text>
     <text x="${VW - 2}" y="${T + 13}" text-anchor="end" class="tl-lbl">actions</text>
-    ${ev.filter(e => e.k === 'fail').map(e => `<circle cx="${X(e.t)}" cy="${rowY(e.lv)}" r="3.6" fill="none" stroke="${LEVELS[e.lv].c}" stroke-width="1.6" opacity=".75"/>`).join('')}
+    ${ev.filter(e => e.k === 'fail').map(e => `<circle cx="${X(e.t)}" cy="${rowY(e.lv)}" r="3.6" fill="none" style="stroke:${graded ? gradeTint(e.lv) : LEVELS[e.lv].c}" stroke-width="1.6" opacity=".75"/>`).join('')}
     ${ev.filter(e => e.k !== 'bloc' && e.k !== 'fail').map(e => `<rect x="${X(e.t) - 3}" y="${baseY - 3}" width="6" height="6" transform="rotate(45 ${X(e.t)} ${baseY})" fill="${RENFO}"/>`).join('')}
     ${blocs.map(e => `${e.fl ? `<circle cx="${X(e.t)}" cy="${rowY(e.lv)}" r="8.5" fill="none" stroke="#FFC800" stroke-width="2"/>` : ''}
-      <circle cx="${X(e.t)}" cy="${rowY(e.lv)}" r="5.5" fill="${LEVELS[e.lv].c}" stroke="${e.lv >= 5 ? '#fff' : 'rgba(0,0,0,.25)'}" stroke-width="${e.lv >= 5 ? 1.2 : 1}"/>`).join('')}
+      <circle cx="${X(e.t)}" cy="${rowY(e.lv)}" r="5.5" style="fill:${graded ? gradeTint(e.lv) : LEVELS[e.lv].c}" stroke="${e.lv >= 5 ? '#fff' : 'rgba(0,0,0,.25)'}" stroke-width="${e.lv >= 5 ? 1.2 : 1}"/>`).join('')}
     ${ticks.map(m => `<text x="${X(t0 + m*60000)}" y="${VH - 8}" text-anchor="middle" class="tl-lbl">${m >= 60 ? `${Math.floor(m/60)}h${m%60 ? String(m%60).padStart(2, '0') : ''}` : `${m}′`}</text>`).join('')}
   </svg>`;
 
@@ -193,7 +193,7 @@ function recapView(){
     <details class="recap-details" ${solo?'':'open'}><summary>Détail et progression${solo || !who ? '' : ` · ${esc(who.name)}`}</summary>
     ${(who ? [who] : []).map(p=>{
       const sc=partScore(s, p), win=false, b=blocsOf(p), best=b.length?Math.max(...b.map(e=>e.lv)):-1, fl=b.filter(e=>e.fl).length;
-      const chips=LEVELS.map((L,lv)=>{const n=blocCount(p,lv);return n?`<span class="chip">${dot(lv)}${L.name} ×${n}</span>`:''}).join('')+(fl?`<span class="chip">${fl} flash${fl>1?'s':''}</span>`:'')+styleChips(p)+renfoChips(p);
+      const chips=(hasGrades(p) ? gradeTally(p).map(([g,n])=>`<span class="chip">${esc(g)} ×${n}</span>`) : LEVELS.map((L,lv)=>{const n=blocCount(p,lv);return n?`<span class="chip">${dot(lv)}${L.name} ×${n}</span>`:''})).join('')+(fl?`<span class="chip">${fl} flash${fl>1?'s':''}</span>`:'')+styleChips(p)+renfoChips(p);
       return `<div class="rc ${win?'win':''}"><div class="rch"><span class="tapwho" ${whoTap(p.friend)}>${avatar(p,42)}</span><div><b class="tapwho" ${whoTap(p.friend)}>${esc(p.name)}</b><small>Score ${sc}/100 · ${scoreWord(sc)}</small></div><div class="rpts">${sc}<small>/100</small></div></div>
         ${calibHTML(p)}<div class="rstats"><div class="st"><b>${b.length}</b><small>blocs</small></div><div class="st"><b>${pullsOf(p)}</b><small>tractions</small></div><div class="st"><b>${count(p,'push')}</b><small>pompes</small></div></div>
         ${chips?`<div class="chips">${chips}</div>`:''}${(st => st ? `<div class="invline ${st.k}"><p class="hint">${sym(INV_ICON[st.k])} ${st.t}</p><div class="invbtns">${invButtons(s, p, s.parts.indexOf(p), st)}</div></div>` : '')(invState(s, p))}${p.events.some(e=>e.k==='fail')?`<p class="hint">${p.events.filter(e=>e.k==='fail').length} essais ratés enregistrés</p>`:''}

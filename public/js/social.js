@@ -63,7 +63,9 @@ const relayRow = p => `<div class="hp">${avatar(p, 38)}<div class="hp-t"><b>${es
 // À droite : le score de la séance sur 100 (v190, à la place des points)
 function partRow(p, compact = false, s = null){
   const sc = partScore(s, p), nh = (p.hl || []).filter(hlShown).length;
-  const dots = LEVELS.map((L, lv) => { const n = blocCount(p, lv); return n ? `<span aria-label="${n} bloc${n>1?'s':''} ${L.name.toLowerCase()}">${dot(lv)}${n}</span>` : ''; }).join('');
+  const tg = hasGrades(p) ? gradeTally(p) : null;
+  const dots = tg ? tg.slice(0, 4).map(([g, n]) => `<span class="gdot" aria-label="${n} bloc${n>1?'s':''} ${esc(g)}">${esc(g)}<b>×${n}</b></span>`).join('') + (tg.length > 4 ? '<em>…</em>' : '')
+    : LEVELS.map((L, lv) => { const n = blocCount(p, lv); return n ? `<span aria-label="${n} bloc${n>1?'s':''} ${L.name.toLowerCase()}">${dot(lv)}${n}</span>` : ''; }).join('');
   return `<div class="hp">${compact ? '' : avatar(p, 38)}
     <div class="hp-t"><b>${compact ? '' : esc(p.name)}${p.note && p.note.text ? (" " + sym("📝")) : ''}</b><span class="hdots">${dots || '<em>Renfo</em>'}${nh ? `<em>${sym("✨")} ${nh}</em>` : ''}</span></div>
     <div class="hp-p"><b>${sc}</b><small>/100</small></div></div>`;
