@@ -97,7 +97,7 @@ function rescalePoints(){
     let before = 0, after = 0, moved = false;
     p.events.forEach(e => {
       before += e.p || 0;
-      if (e.k === 'bloc'){ const np = ptsIn(s, e.lv, p.max, e.fl, e.ax); if (np !== e.p){ e.p = np; moved = true; } }
+      if (e.k === 'bloc'){ const np = eventPts(s, p, e); if (np !== e.p){ e.p = np; moved = true; } }
       after += e.p || 0;
     });
     if (moved){ changed = true; if (before > 0) ratio.set(p, after/before); }
@@ -372,6 +372,7 @@ const count = (part, k) => part.events.filter(e => e.k === k).reduce((a,e) => a 
 // Toutes les tractions : classiques et à la réglette (récap, séance d'un ami, direct, records, profil)
 const pullsOf = part => count(part, 'pull') + count(part, 'edge');
 const blocCount = (part, lv) => part.events.filter(e => e.k === 'bloc' && e.lv === lv).length;
+const blocCountG = (part, g) => part.events.filter(e => e.k === 'bloc' && e.g === g).length;
 const failCount = (part, lv) => part.events.filter(e => e.k === 'fail' && e.lv === lv).length;
 // Essais ratés sur une couleur avant sa dernière réussite
 const failsBeforeSuccess = (part, lv) => { const ev = part.events.filter(e => e.lv === lv && (e.k === 'fail' || e.k === 'bloc')), i = ev.map(e => e.k).lastIndexOf('bloc'); return ev.slice(0, i).filter(e => e.k === 'fail').length; };

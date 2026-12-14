@@ -1,0 +1,19 @@
+/* Composants ajoutés depuis la reprise de Nobbo, construits sur tokens.css. Chargé après les feuilles d'origine. */
+html, body { font-family: var(--font-text); }
+
+/* ---------- Choix de la cotation (nouvelle séance) ---------- */
+.seg3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.seg3 button { padding: 13px 6px; border-radius: var(--sq, var(--radius-m)); background: var(--card2); border: 2px solid var(--line);
+  color: var(--text); font: 800 var(--fs-s)/1.2 var(--font-text); transition: background var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), color var(--dur); }
+.seg3 button.on { background: var(--tint, var(--card2)); border-color: var(--acc); color: var(--acc); }
+.syshint { margin: var(--space-2) 2px 0; }
+
+/* ---------- Séance cotée ---------- */
+.blocs.graded .gname { font-size: var(--fs-l); font-weight: 800; letter-spacing: -.2px; opacity: 1; }
+.allg { display: block; margin: var(--space-3) auto 0; }
+.gmaxbtn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; margin-left: auto; border-radius: var(--radius-pill);
+  border: 1.5px solid var(--line); background: var(--card2); color: var(--text); font: 800 var(--fs-s) var(--font-text); }
+.gmaxgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-4); }
+.gmaxg { padding: 13px 0; border-radius: var(--radius-m); border: 2px solid transparent; color: var(--text);
+  background: color-mix(in srgb, var(--c) 26%, var(--card2)); font: 800 var(--fs-m) var(--font-text); }
+.gmaxg.on { border-color: var(--acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 25%, transparent); }

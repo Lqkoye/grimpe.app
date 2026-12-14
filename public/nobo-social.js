@@ -125,7 +125,7 @@ const NoboSocial = (() => {
   function cleanEvent(e){
     if (!e || typeof e !== 'object' || !KINDS.has(e.k)) return null;
     const o = tidy({k:e.k, p:num(e.p, 1e5) || 0, t:num(e.t, 1e13) || 0, lv:int(e.lv, 6), n:int(e.n, 1e4), mm:int(e.mm, 100), sec:int(e.sec, 36000),
-      fl:e.fl === true || undefined, ax:e.ax === true || undefined, fg:e.fg === 2 || e.fg === 3 ? e.fg : undefined, kg:num(e.kg, 300) || undefined, st:str(e.st, 20), xid:str(e.xid, 40), name:str(e.name, 40), emoji:str(e.emoji, 16)});
+      fl:e.fl === true || undefined, ax:e.ax === true || undefined, fg:e.fg === 2 || e.fg === 3 ? e.fg : undefined, kg:num(e.kg, 300) || undefined, st:str(e.st, 20), g:str(e.g, 4), xid:str(e.xid, 40), name:str(e.name, 40), emoji:str(e.emoji, 16)});
     if ((e.k === 'bloc' || e.k === 'fail') && o.lv === undefined) return null;
     // Valeurs attendues par l'affichage selon le type d'action
     if (['pull', 'push', 'edge', 'dip'].includes(o.k) && o.n === undefined) o.n = 0;
@@ -144,7 +144,7 @@ const NoboSocial = (() => {
   function cleanData(d){
     d = d && typeof d === 'object' ? d : {};
     return tidy({title:str(d.title, 80) || 'Séance', date:num(d.date, 1e13) || 0, end:num(d.end, 1e13) ?? null, n:int(d.n, 20, 1) || 1, part:cleanPart(d.part),
-      gym:str(d.gym, 40), caption:str(d.caption, 500), recup:d.recup === true || undefined, pz:num(d.pz, 864e5) || undefined,
+      gym:str(d.gym, 40), sys:['font', 'v'].includes(d.sys) ? d.sys : undefined, gmax:str(d.gmax, 4), caption:str(d.caption, 500), recup:d.recup === true || undefined, pz:num(d.pz, 864e5) || undefined,
       with:Array.isArray(d.with) ? d.with.slice(0, 12).filter(w => w && typeof w === 'object').map(w => tidy({id:str(w.id, 40), name:str(w.name, 30) || 'Ami', duo:w.duo === true || undefined})) : undefined});
   }
   const cleanShared = r => ({...r, data:cleanData(r.data)});
@@ -173,7 +173,7 @@ const NoboSocial = (() => {
         // Et ceux avec qui j'ai grimpé chacun sur son téléphone (séance « ensemble », s.duo)
         (s.duo || []).forEach(id => { if (!others.some(o => o.id === id)){ const a = account(id); others.push({id, name:a ? a.name : 'Ami', duo:true}); } });
         const data = {title:s.title, date:s.date, end:s.end || null, n:s.parts.length, part, ...(gym ? {gym} : {}), ...(others.length ? {with:others} : {}),
-          ...(s.caption ? {caption:String(s.caption).slice(0, 500)} : {}), ...(s.recup ? {recup:true} : {}), ...(app.paused && app.paused(s) ? {pz:Math.round(app.paused(s))} : {}),
+          ...(s.sys && s.sys !== 'couleurs' ? {sys:s.sys, gmax:p.gmax} : {}), ...(s.caption ? {caption:String(s.caption).slice(0, 500)} : {}), ...(s.recup ? {recup:true} : {}), ...(app.paused && app.paused(s) ? {pz:Math.round(app.paused(s))} : {}),
           ...(app.score ? {sc:Math.max(0, Math.min(100, Math.round(+app.score(s, p) || 0)))} : {})};
         return {id:s.id, date:new Date(s.date).toISOString(), hash:hash(JSON.stringify(data)), data};
       });

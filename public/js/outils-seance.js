@@ -20,12 +20,12 @@ function openWheel(btn, x, y){
   const cx = Math.min(Math.max(x, WHEEL_RX + 50), innerWidth - WHEEL_RX - 50), cy = Math.min(Math.max(y, WHEEL_RY + 40), innerHeight - WHEEL_RY - 70);
   const o = document.createElement('div'); o.className = 'wheel'; o.id = 'wheel'; o.dataset.a = 'wheelClose';
   o.innerHTML = `<div class="wh-ring" style="left:${cx}px;top:${cy}px;width:${WHEEL_RX*2}px;height:${WHEEL_RY*2}px"></div>
-    <div class="wh-c" style="left:${cx}px;top:${cy}px;--c:${LEVELS[lv].c}">${hold(lv, 'bloc')}<small>${V.fail ? 'Raté' : V.flash ? 'Flash' : LEVELS[lv].name}</small></div>`
+    <div class="wh-c" style="left:${cx}px;top:${cy}px;--c:${LEVELS[lv].c}">${hold(lv, 'bloc')}<small>${V.fail ? 'Raté' : V.flash ? 'Flash' : esc(btn.dataset.g || LEVELS[lv].name)}</small></div>`
     + STYLES.map(([id, name], i) => { const a = -Math.PI/2 + i*2*Math.PI/STYLES.length;
       return `<button class="wh-s ${anti.includes(id) ? 'anti' : ''}" data-a="wheelPick" data-st="${id}" style="left:${cx + WHEEL_RX*Math.cos(a)}px;top:${cy + WHEEL_RY*Math.sin(a)}px">${name}${anti.includes(id) && !V.fail ? '<em>+10 %</em>' : ''}</button>`; }).join('')
     + `<p class="wh-hint" style="top:${cy + WHEEL_RY + 34}px">Glisse vers le style et lâche · touche ailleurs pour annuler</p>`;
   document.body.appendChild(o);
-  WHEEL = {lv, btn, cx, cy, sel:null}; wheelEatClick = Date.now() + 1500;
+  WHEEL = {lv, g:btn.dataset.g || null, btn, cx, cy, sel:null}; wheelEatClick = Date.now() + 1500;
   vibrate(25); sfx.select();
   addEventListener('pointermove', wheelMove); addEventListener('pointerup', wheelUp); addEventListener('pointercancel', wheelUp);
 }

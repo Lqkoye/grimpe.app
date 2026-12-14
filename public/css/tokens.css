@@ -1,0 +1,20 @@
+/* Tokens de design : le point d'entrée de la charte graphique. Chargé avant toutes les autres feuilles.
+   Polices, tailles, arrondis, espacements, mouvement. Pour changer de police : ajouter les fichiers dans fonts/,
+   déclarer un @font-face ci-dessous, puis remplacer --font-text et --font-display.
+   Couleurs : les thèmes clair, sombre et lilas vivent encore dans gobi.css et lilas.css (variables --bg, --card, --acc…) ;
+   elles migreront ici avec la nouvelle charte. */
+:root{
+  /* Typographie */
+  --font-text: Manrope, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: Fredoka, Manrope, system-ui, sans-serif;
+  --fs-xs: 12px; --fs-s: 13px; --fs-m: 15px; --fs-l: 18px; --fs-xl: 24px; --fs-xxl: 32px;
+  /* Arrondis et espacements */
+  --radius-s: 10px; --radius-m: 14px; --radius-l: 18px; --radius-xl: 26px; --radius-pill: 999px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
+  /* Mouvement : durées et courbes de toute l'appli */
+  --dur-fast: .14s; --dur: .24s; --dur-slow: .42s; --dur-screen: .36s;
+  --ease-out: cubic-bezier(.2, .85, .25, 1);
+  --ease-in: cubic-bezier(.55, 0, .75, .2);
+  --ease-spring: cubic-bezier(.3, 1.35, .5, 1);
+  --press-scale: .96;
+}

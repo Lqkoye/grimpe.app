@@ -32,7 +32,13 @@ function sheetDrag(o){
   };
   g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
 }
-function closeSheet(){ const o = $('#ov'); if (o){ o.remove(); tourSoon(); } }
+function closeSheet(){
+  const o = $('#ov'); if (!o) return;
+  o.removeAttribute('id'); tourSoon();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches){ o.remove(); return; }
+  o.classList.add('closing'); o.style.pointerEvents = 'none';
+  setTimeout(() => o.remove(), 220);
+}
 function confirmSheet(title, text, okLabel, okClass, onOk){
   openSheet(`<div class="cfm"><h2>${title}</h2><p>${text}</p></div>
     <div class="row"><button class="btn dark" data-a="closeSheet">Annuler</button><button class="btn ${okClass}" data-a="confirmOk">${okLabel}</button></div>`);

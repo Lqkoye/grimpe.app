@@ -1,0 +1,41 @@
+/* Mouvement : transitions entre écrans, fenêtres, retours au toucher. Tout se règle par les tokens (--dur-*, --ease-*).
+   Le sens d'une transition est choisi par slideDir (js/ecrans/navigation-pages.js) et posé sur <html data-slide>. */
+
+/* ---------- Entre les écrans (View Transitions) ---------- */
+:root[data-slide]::view-transition-group(root),
+:root[data-slide]::view-transition-old(root),
+:root[data-slide]::view-transition-new(root) { animation-duration: var(--dur-screen); animation-timing-function: var(--ease-out); }
+:root[data-slide=up]::view-transition-old(root) { animation-name: vt-recede; }
+:root[data-slide=up]::view-transition-new(root) { animation-name: vt-rise; z-index: 1; }
+:root[data-slide=down]::view-transition-old(root) { animation-name: vt-sink; z-index: 1; }
+:root[data-slide=down]::view-transition-new(root) { animation-name: vt-return; }
+:root[data-slide=fade]::view-transition-old(root) { animation-name: vt-fade-out; animation-duration: calc(var(--dur-screen) * .6); }
+:root[data-slide=fade]::view-transition-new(root) { animation-name: vt-fade-in; }
+@keyframes vt-rise { from { transform: translateY(14%); opacity: 0; } }
+@keyframes vt-recede { to { transform: scale(.94); opacity: .4; } }
+@keyframes vt-sink { to { transform: translateY(14%); opacity: 0; } }
+@keyframes vt-return { from { transform: scale(.94); opacity: .4; } }
+@keyframes vt-fade-out { to { opacity: 0; transform: scale(.985); } }
+@keyframes vt-fade-in { from { opacity: 0; transform: scale(1.015); } }
+
+/* ---------- Fenêtres : montent avec un léger rebond, redescendent en se fermant ---------- */
+.ov { animation: mv-fade var(--dur) var(--ease-out); }
+.ov .sheet { animation: mv-sheet-up var(--dur-slow) var(--ease-spring); }
+.ov.closing { animation: mv-fade-out var(--dur) var(--ease-in) forwards; }
+.ov.closing .sheet { animation: mv-sheet-down var(--dur) var(--ease-in) forwards; }
+@keyframes mv-fade { from { opacity: 0; } }
+@keyframes mv-fade-out { to { opacity: 0; } }
+@keyframes mv-sheet-up { from { transform: translateY(100%); } }
+@keyframes mv-sheet-down { to { transform: translateY(100%); } }
+
+/* ---------- Retour au toucher ---------- */
+.btn, .srow, .gchip, .seg2 button, .seg3 button, .nv, .nvplus, .icon, .gmaxg, .gmaxbtn, .tab, .flashbtn {
+  transition: transform var(--dur-fast) var(--ease-out); }
+.btn:active, .srow:active, .gchip:active, .seg2 button:active, .seg3 button:active, .nv:active, .nvplus:active,
+.icon:active, .gmaxg:active, .gmaxbtn:active, .tab:active, .flashbtn:active { transform: scale(var(--press-scale)); }
+
+/* ---------- Moins d'animations demandé par le téléphone : tout s'affiche sans mouvement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
